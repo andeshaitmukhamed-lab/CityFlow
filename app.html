@@ -1,0 +1,1080 @@
+<!DOCTYPE html>
+<html lang="kk" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CityFlow, қалалық өтініштер жүйесі</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+/* Layout idea: demo toolbar on top, role shell below (left nav on desktop, bottom bar on phone), one job per screen. */
+:root{
+  --font:'IBM Plex Sans',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+  --mono:'IBM Plex Mono',ui-monospace,Menlo,Consolas,monospace;
+  --bg:#F2F5F8; --surface:#FFFFFF; --surface2:#F7F9FB; --ink:#12202F; --muted:#51606F; --line:#D8E0E8;
+  --accent:#0B5CAD; --accent-ink:#FFFFFF; --accent-soft:#E2EDF8; --focus:#0B5CAD;
+  --demo-bg:#12202F; --demo-ink:#E8EEF4;
+  --note-bg:#FFF3BF; --note-line:#E0C44A; --note-ink:#4A3B00;
+  --urgent:#B3261E; --ok:#1B6B3A;
+  --shadow:0 1px 2px rgba(18,32,47,.06),0 4px 14px rgba(18,32,47,.05);
+  --s-NEW-fg:#3B3FA8; --s-NEW-bg:#E7E8FA;
+  --s-REVIEW-fg:#7A4F00; --s-REVIEW-bg:#FBEFD0;
+  --s-ACCEPTED-fg:#0A5C73; --s-ACCEPTED-bg:#DDF1F7;
+  --s-IN_PROGRESS-fg:#8A3B00; --s-IN_PROGRESS-bg:#FCE6D6;
+  --s-DONE-fg:#1B6B3A; --s-DONE-bg:#DDF3E4;
+  --s-REJECTED-fg:#A12525; --s-REJECTED-bg:#FADFDF;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0E151C; --surface:#16212C; --surface2:#1B2835; --ink:#E7EDF3; --muted:#9DB0C1; --line:#2A3947;
+  --accent:#6AB0F5; --accent-ink:#07192B; --accent-soft:#1B3149; --focus:#6AB0F5;
+  --demo-bg:#070C11; --demo-ink:#DCE5EE;
+  --note-bg:#3A3210; --note-line:#8C7A24; --note-ink:#F4E6A6;
+  --urgent:#FF8A80; --ok:#7BD59A; --shadow:none;
+  --s-NEW-fg:#B4B8FF; --s-NEW-bg:#25274F;
+  --s-REVIEW-fg:#F2CD7A; --s-REVIEW-bg:#3B2F12;
+  --s-ACCEPTED-fg:#8AD6EC; --s-ACCEPTED-bg:#12333F;
+  --s-IN_PROGRESS-fg:#FFB98A; --s-IN_PROGRESS-bg:#40240F;
+  --s-DONE-fg:#8EE0A9; --s-DONE-bg:#143522;
+  --s-REJECTED-fg:#FF9E9E; --s-REJECTED-bg:#471B1B;
+  color-scheme:dark;}}
+:root[data-theme="dark"]{
+  --bg:#0E151C; --surface:#16212C; --surface2:#1B2835; --ink:#E7EDF3; --muted:#9DB0C1; --line:#2A3947;
+  --accent:#6AB0F5; --accent-ink:#07192B; --accent-soft:#1B3149; --focus:#6AB0F5;
+  --demo-bg:#070C11; --demo-ink:#DCE5EE;
+  --note-bg:#3A3210; --note-line:#8C7A24; --note-ink:#F4E6A6;
+  --urgent:#FF8A80; --ok:#7BD59A; --shadow:none;
+  --s-NEW-fg:#B4B8FF; --s-NEW-bg:#25274F;
+  --s-REVIEW-fg:#F2CD7A; --s-REVIEW-bg:#3B2F12;
+  --s-ACCEPTED-fg:#8AD6EC; --s-ACCEPTED-bg:#12333F;
+  --s-IN_PROGRESS-fg:#FFB98A; --s-IN_PROGRESS-bg:#40240F;
+  --s-DONE-fg:#8EE0A9; --s-DONE-bg:#143522;
+  --s-REJECTED-fg:#FF9E9E; --s-REJECTED-bg:#471B1B;
+  color-scheme:dark;}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:400 16px/1.5 var(--font);-webkit-text-size-adjust:100%}
+h1,h2,h3{text-wrap:balance;margin:0;line-height:1.2}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px;border-radius:6px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.rolechip{background:rgba(255,255,255,.12);border-radius:99px;padding:5px 12px;font-size:14px;font-weight:600}
+
+.lk{display:block;background:none;border:0;padding:6px 0;color:var(--accent);font-weight:600;font-size:14px;text-align:left;min-height:32px}
+.lk:hover{text-decoration:underline;text-underline-offset:3px}
+.side .foot .cap{margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}
+.mbrand .u{display:flex;align-items:center;justify-content:flex-end;gap:12px}
+.mbrand .lk{display:inline-block;padding:0}
+.side{background:linear-gradient(180deg,var(--surface) 0%,var(--surface2) 100%)}
+.brand{font-size:21px}
+.side .who{position:relative;padding:12px 12px 12px 58px;min-height:56px;display:flex;flex-direction:column;justify-content:center}
+.side .who::before{content:"";position:absolute;left:12px;top:50%;transform:translateY(-50%);width:34px;height:34px;border-radius:50%;background:var(--accent-soft) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' viewBox='0 0 16 16' fill='none' stroke='%230B5CAD' stroke-width='1.6' stroke-linecap='round'%3E%3Ccircle cx='8' cy='5.5' r='2.6'/%3E%3Cpath d='M2.8 14c.6-3 2.6-4.4 5.2-4.4s4.6 1.4 5.2 4.4'/%3E%3C/svg%3E") center/18px no-repeat}
+.nav button[aria-current="page"]{box-shadow:inset 3px 0 0 var(--accent)}
+.main{max-width:1280px}
+.page-h h1{letter-spacing:-.02em}
+.tile{position:relative;overflow:hidden}
+.tile::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--accent);opacity:.85}
+.tile[aria-pressed="true"]::before{opacity:1}
+.item{transition:border-color .15s,box-shadow .15s,transform .15s}
+.item:hover{transform:translateY(-1px);box-shadow:0 2px 4px rgba(18,32,47,.08),0 8px 22px rgba(18,32,47,.08)}
+.main .card{border-radius:16px}
+.btn{box-shadow:0 1px 2px rgba(11,92,173,.25)}
+.btn.ghost{box-shadow:none}
+@media (max-width:899px){.side{background:var(--surface)}}
+
+.mapbox{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:8px;box-shadow:var(--shadow)}
+.mapbox svg{width:100%;height:auto;display:block}
+.dpoly{fill:var(--accent);stroke:var(--surface);stroke-width:3;cursor:pointer;transition:fill-opacity .15s}
+.dpoly:hover{fill-opacity:.45!important}
+.dpoly.sel{stroke:var(--accent);stroke-width:4}
+.dlab{font:600 13px 'IBM Plex Sans',system-ui,sans-serif;fill:var(--ink);pointer-events:none;text-anchor:middle}
+.dcnt{font:500 11px var(--mono);fill:var(--muted);pointer-events:none;text-anchor:middle}
+.mkr{cursor:pointer}
+.mkr circle{stroke:var(--surface);stroke-width:2}
+.mkr:focus{outline:none}
+.mkr:focus circle,.mkr.sel circle{stroke:var(--ink);stroke-width:3}
+.map-grid{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:16px;align-items:start}
+@media(max-width:900px){.map-grid{grid-template-columns:1fr}}
+.legend{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:12px}
+.lg{display:flex;justify-content:space-between;align-items:center;gap:8px;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:8px 10px;color:var(--ink);font-size:14px}
+.lg b{font-variant-numeric:tabular-nums}
+.lg.on{border-color:var(--accent);background:var(--accent-soft)}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:16px;margin-bottom:16px}
+.tbl{width:100%;border-collapse:collapse;font-size:14px}
+.tbl th,.tbl td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:middle}
+.tbl th{color:var(--muted);font-weight:600;font-size:13px}
+.tbl select{min-height:36px;padding:4px 8px;width:auto;min-width:150px;max-width:100%}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+</style>
+</head>
+<body>
+
+<style>
+.demo{background:var(--demo-bg);color:var(--demo-ink);padding:10px 16px;display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;font-size:14px}
+.demo .tag{font:600 11px/1 var(--font);letter-spacing:.08em;background:#F2B544;color:#2B1D00;padding:5px 8px;border-radius:4px}
+.demo .note{opacity:.8;flex:1 1 220px;min-width:0}
+.seg{display:inline-flex;background:rgba(255,255,255,.1);border-radius:10px;padding:3px;gap:2px}
+.seg button{border:0;background:transparent;color:var(--demo-ink);padding:7px 14px;border-radius:8px;font-weight:500;min-height:36px}
+.seg button[aria-selected="true"]{background:var(--surface);color:var(--ink)}
+.dbtn{border:1px solid rgba(255,255,255,.28);background:transparent;color:var(--demo-ink);padding:6px 11px;border-radius:8px;font-size:14px;min-height:36px}
+.dbtn:hover{background:rgba(255,255,255,.1)}
+.demo .grp{display:flex;gap:8px;flex-wrap:wrap}
+.demo .note{}
+@media (max-width:640px){.demo .note{display:none}}
+.pill-off{background:var(--urgent);color:#fff;border-radius:99px;padding:3px 10px;font-size:12px;font-weight:600}
+@media (prefers-color-scheme:dark){.pill-off{color:#2A0907}}
+</style>
+<div id="demo"></div>
+
+<style>
+.shell{display:grid;grid-template-columns:240px minmax(0,1fr);min-height:100vh}
+.side{background:var(--surface);border-right:1px solid var(--line);padding:20px 14px;display:flex;flex-direction:column;gap:18px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:20px;letter-spacing:-.01em;padding:0 6px}
+.brand svg{flex:none}
+.who{padding:10px 12px;background:var(--surface2);border:1px solid var(--line);border-radius:10px;font-size:14px}
+.who b{display:block;font-weight:600}
+.who span{color:var(--muted)}
+.who select{width:100%;margin-top:8px;font-size:14px;padding:8px 6px;min-height:40px}
+.nav{display:flex;flex-direction:column;gap:4px}
+.nav button{display:flex;align-items:center;gap:10px;border:0;background:transparent;text-align:left;padding:11px 12px;border-radius:10px;font-weight:500;color:var(--ink);min-height:44px}
+.nav button:hover{background:var(--surface2)}
+.nav button[aria-current="page"]{background:var(--accent-soft);color:var(--accent)}
+.nav .badge{margin-left:auto;background:var(--accent);color:var(--accent-ink);border-radius:99px;font-size:12px;font-weight:600;padding:1px 8px}
+.side .foot{margin-top:auto;font-size:12px;color:var(--muted);line-height:1.45}
+.main{padding:28px clamp(16px,3vw,40px) 48px;min-width:0}
+.banner{border-radius:10px;padding:12px 14px;margin-bottom:16px;display:flex;gap:12px;align-items:center;flex-wrap:wrap;font-size:15px}
+.banner.fail{background:var(--s-REJECTED-bg);color:var(--s-REJECTED-fg)}
+.banner.warn{background:var(--s-REVIEW-bg);color:var(--s-REVIEW-fg)}
+.banner .grow{flex:1 1 220px}
+.banner button{border:1px solid currentColor;background:transparent;color:inherit;border-radius:8px;padding:6px 12px;font-weight:600;min-height:36px}
+@media (max-width:899px){
+  .shell{grid-template-columns:1fr}
+  .side{position:fixed;left:0;right:0;bottom:0;z-index:20;flex-direction:row;padding:6px 8px;border-right:0;border-top:1px solid var(--line);gap:0;justify-content:center}
+  .side .brand,.side .who,.side .foot{display:none}
+  .nav{flex-direction:row;width:100%;gap:6px}
+  .nav button{flex:1;justify-content:center;flex-direction:column;gap:2px;font-size:13px;padding:6px 4px;min-height:52px;text-align:center}
+  .nav .badge{position:absolute;margin:0;transform:translate(16px,-12px)}
+  .nav button{position:relative}
+  .main{padding-bottom:96px}
+  .mbrand{display:flex!important}
+}
+.mbrand{display:none;align-items:center;gap:10px;font-weight:700;font-size:20px;margin-bottom:16px;justify-content:space-between}
+.mbrand .u{font-size:14px;font-weight:500;color:var(--muted)}
+.mbrand .u{min-width:0;flex:0 1 240px}
+.mbrand .u select{max-width:100%}
+</style>
+<div id="app"></div>
+
+<style>
+.page-h{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:baseline;margin-bottom:20px}
+.page-h h1{font-size:clamp(24px,3.2vw,32px);letter-spacing:-.015em}
+.lead{color:var(--muted);margin:0;max-width:62ch}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:20px;box-shadow:var(--shadow)}
+.field{display:flex;flex-direction:column;gap:6px;margin-bottom:18px}
+.field label,.field .lbl{font-weight:600;font-size:15px}
+.field .hint{color:var(--muted);font-size:14px;font-weight:400}
+input[type=text],input[type=search],select,textarea{width:100%;background:var(--surface);border:1.5px solid #8A99A8;border-radius:10px;padding:11px 12px;min-height:46px}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) input[type=text],:root:not([data-theme="light"]) input[type=search],:root:not([data-theme="light"]) select,:root:not([data-theme="light"]) textarea{border-color:#5B6E80}}
+:root[data-theme="dark"] input[type=text],:root[data-theme="dark"] input[type=search],:root[data-theme="dark"] select,:root[data-theme="dark"] textarea{border-color:#5B6E80}
+textarea{resize:vertical;min-height:96px}
+.field.bad input,.field.bad select,.field.bad textarea{border-color:var(--urgent)}
+.err{color:var(--urgent);font-size:14px;font-weight:500;margin:0;display:none}
+.field.bad .err{display:block}
+.count{align-self:flex-end;font-size:13px;color:var(--muted)}
+.btn{border:1.5px solid var(--accent);background:var(--accent);color:var(--accent-ink);border-radius:12px;padding:12px 20px;font-weight:600;min-height:48px;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.btn:hover{filter:brightness(1.08)}
+.btn:disabled{opacity:.6;cursor:not-allowed;filter:none}
+.btn.ghost{background:transparent;color:var(--accent)}
+.btn.sm{min-height:38px;padding:7px 14px;border-radius:10px;font-size:15px}
+.btn.danger{background:transparent;border-color:var(--urgent);color:var(--urgent)}
+.form{max-width:640px}
+.sendbar{position:sticky;bottom:72px;background:linear-gradient(to top,var(--bg) 70%,transparent);padding:14px 0 6px;margin-top:8px}
+@media (min-width:900px){.sendbar{position:static;background:none;padding:0}}
+.sendbar .btn{width:100%}
+@media (min-width:900px){.sendbar .btn{width:auto;min-width:240px}}
+.photo-row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.photo-row img{width:72px;height:72px;object-fit:cover;border-radius:10px;border:1px solid var(--line)}
+.ph{display:block;max-width:100%;max-height:280px;border-radius:10px;border:1px solid var(--line);margin-top:4px}
+.filebtn{position:relative;overflow:hidden}
+.filebtn input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%}
+.filebtn:focus-within{outline:3px solid var(--focus);outline-offset:2px}
+.done-box{max-width:560px;text-align:left}
+.done-box .tick{width:56px;height:56px;border-radius:50%;background:var(--s-DONE-bg);color:var(--s-DONE-fg);display:grid;place-items:center;margin-bottom:16px}
+.done-box h1{font-size:28px;margin-bottom:8px}
+.idbig{font:500 15px var(--mono);background:var(--surface2);border:1px solid var(--line);padding:3px 8px;border-radius:6px}
+.row-btns{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}
+</style>
+<style>
+.chip{display:inline-flex;align-items:center;gap:6px;background:var(--bg);color:var(--fg);padding:3px 10px 3px 8px;border-radius:99px;font-size:13px;font-weight:600;white-space:nowrap}
+.chip svg{width:14px;height:14px;flex:none}
+.urg{background:var(--urgent);color:#fff;border-radius:6px;font-size:12px;font-weight:700;padding:2px 7px;letter-spacing:.02em}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .urg{color:#2A0907}}
+:root[data-theme="dark"] .urg{color:#2A0907}
+.rid{font:500 14px var(--mono);color:var(--muted)}
+.list{display:flex;flex-direction:column;gap:10px;margin:0;padding:0;list-style:none}
+.item{width:100%;text-align:left;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 16px;display:grid;gap:6px;box-shadow:var(--shadow);color:var(--ink)}
+.item:hover{border-color:var(--accent)}
+.item[aria-current="true"]{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent-soft)}
+.item .top{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.item .cat{font-weight:600}
+.item .addr{color:var(--muted);font-size:15px}
+.item .meta{display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:space-between;font-size:14px;color:var(--muted)}
+.upd{color:var(--accent);font-weight:600;font-size:13px}
+.empty{background:var(--surface);border:1.5px dashed var(--line);border-radius:14px;padding:32px 20px;text-align:center;color:var(--muted)}
+.empty b{display:block;color:var(--ink);font-size:18px;margin-bottom:6px}
+.back{background:none;border:0;color:var(--accent);font-weight:600;padding:8px 0;margin-bottom:8px;min-height:40px}
+.detail{max-width:720px}
+.detail h2{font-size:24px;margin:4px 0 6px}
+.kv{display:grid;grid-template-columns:max-content 1fr;gap:8px 18px;margin:16px 0;font-size:15px}
+.kv dt{color:var(--muted)}
+.kv dd{margin:0}
+.steps{list-style:none;margin:20px 0 0;padding:0;display:flex;flex-direction:column}
+.steps li{display:grid;grid-template-columns:28px 1fr;gap:0 12px;padding-bottom:18px;position:relative}
+.steps li::before{content:"";position:absolute;left:13px;top:28px;bottom:0;width:2px;background:var(--line)}
+.steps li:last-child{padding-bottom:0}
+.steps li:last-child::before{display:none}
+.steps li.pass::before{background:var(--ok)}
+.mk{width:28px;height:28px;border-radius:50%;border:2px solid var(--line);background:var(--surface);display:grid;place-items:center;color:var(--muted);font-size:13px;font-weight:700}
+.pass .mk{background:var(--ok);border-color:var(--ok);color:var(--surface)}
+.cur .mk{border-color:var(--accent);color:var(--accent);box-shadow:0 0 0 4px var(--accent-soft)}
+.fail .mk{background:var(--urgent);border-color:var(--urgent);color:var(--surface)}
+.steps h3{font-size:16px;font-weight:600}
+.steps p{margin:2px 0 0;color:var(--muted);font-size:15px}
+.steps .future h3{color:var(--muted);font-weight:500}
+.reason{background:var(--s-REJECTED-bg);color:var(--s-REJECTED-fg);border-radius:10px;padding:12px 14px;margin-top:10px;font-size:15px}
+.result{background:var(--s-DONE-bg);color:var(--s-DONE-fg);border-radius:10px;padding:12px 14px;margin-top:10px;font-size:15px}
+.hist{margin-top:24px}
+.hist h3{font-size:16px;margin-bottom:10px}
+.hist ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px;font-size:14px;color:var(--muted)}
+.hist li{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.hist time{font:500 13px var(--mono)}
+.sent-note{color:var(--muted);font-size:15px;margin-top:14px}
+.forbid{max-width:560px}
+.forbid h2{font-size:22px;margin-bottom:8px}
+</style>
+<style>
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:20px}
+.tile{background:var(--surface);border:1.5px solid var(--line);border-radius:14px;padding:14px 16px;text-align:left;box-shadow:var(--shadow);color:var(--ink);display:flex;flex-direction:column;gap:2px}
+button.tile:hover{border-color:var(--accent)}
+.tile[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft)}
+.tile .n{font-size:32px;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums;line-height:1.1}
+.tile .l{color:var(--muted);font-size:14px}
+.tile small{color:var(--muted);font-size:12px}
+.toolbar{display:flex;gap:10px;margin-bottom:14px;align-items:center;flex-wrap:wrap}
+.toolbar input{flex:1 1 240px}
+.split{display:grid;gap:20px;align-items:start}
+@media (min-width:1100px){.split.emp{grid-template-columns:minmax(320px,400px) minmax(0,1fr)}.split.adm{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr)}}
+.emp-detail h2{font-size:22px;margin:6px 0 4px}
+.emp-detail .sec{border-top:1px solid var(--line);padding-top:16px;margin-top:16px}
+.emp-detail .sec h3{font-size:16px;margin-bottom:10px}
+.addrbtn{background:none;border:0;padding:0;color:var(--accent);text-decoration:underline;text-underline-offset:3px;font-weight:500;text-align:left}
+.internal{background:var(--note-bg);border:1.5px solid var(--note-line);color:var(--note-ink);border-radius:12px;padding:12px 14px}
+.internal .t{font-weight:700;font-size:13px;letter-spacing:.03em;text-transform:uppercase;margin-bottom:8px;display:flex;gap:8px;align-items:center}
+.internal ul{list-style:none;margin:0 0 10px;padding:0;display:flex;flex-direction:column;gap:6px;font-size:15px}
+.internal textarea{background:transparent;border-color:var(--note-line);min-height:64px}
+.internal .btn{background:transparent;color:var(--note-ink);border-color:var(--note-ink)}
+.inline{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end}
+.inline .field{margin:0;flex:1 1 200px}
+.qrow{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:4px 12px;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.qrow input[type=checkbox]{width:22px;height:22px;accent-color:var(--accent)}
+.qrow .b{display:flex;flex-direction:column;gap:2px;min-width:0}
+.qrow .b .top{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.qrow .addr{color:var(--muted);font-size:14px;overflow-wrap:anywhere}
+.qrow .act{display:flex;gap:8px;align-items:center}
+.bulk{display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:var(--accent-soft);border-radius:12px;padding:10px 14px;margin-bottom:12px;font-size:15px}
+.bulk b{margin-right:auto}
+.sec-h{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:12px}
+.sec-h h2{font-size:19px}
+.sec-h span{color:var(--muted);font-size:14px}
+.bars{display:flex;flex-direction:column;gap:12px;margin:0;padding:0;list-style:none}
+.bars li{display:grid;grid-template-columns:104px minmax(0,1fr) 92px;gap:10px;align-items:center;font-size:15px}
+.track{height:20px;background:var(--surface2);border-radius:6px;overflow:hidden;border:1px solid var(--line)}
+.fill{height:100%;background:var(--accent);border-radius:0 4px 4px 0;transition:width .4s}
+.bars .v{text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
+.bars .v small{color:var(--muted);font-weight:400}
+.stlist{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.stlist .chip b{font-variant-numeric:tabular-nums}
+.chart-note{color:var(--muted);font-size:13px;margin:14px 0 0}
+.dispute{background:var(--s-REVIEW-bg);color:var(--s-REVIEW-fg);border-radius:12px;padding:12px 14px;margin-top:20px}
+.dispute .qrow{margin-top:10px;color:var(--ink)}
+@media (max-width:640px){.tiles{gap:8px}.tile{padding:10px 12px}.tile .n{font-size:26px}.bars li{grid-template-columns:84px minmax(0,1fr) 76px;gap:8px}.qrow{grid-template-columns:auto minmax(0,1fr)}.qrow .act{grid-column:1/-1}}
+</style>
+<style>
+dialog{border:1px solid var(--line);border-radius:16px;background:var(--surface);color:var(--ink);padding:0;width:min(680px,calc(100vw - 24px));max-height:calc(100vh - 32px);box-shadow:0 20px 60px rgba(0,0,0,.3)}
+dialog::backdrop{background:rgba(8,14,20,.55)}
+.dlg{padding:22px;overflow:auto;max-height:calc(100vh - 34px)}
+.dlg h2{font-size:22px;margin-bottom:6px}
+.dlg h3{font-size:16px;margin:20px 0 8px}
+.dlg .x{float:right;background:none;border:0;font-size:26px;line-height:1;padding:4px 10px;color:var(--muted);min-height:40px}
+.dlg table{border-collapse:collapse;width:100%;font-size:14px}
+.dlg .tw{overflow-x:auto}
+.dlg th,.dlg td{border:1px solid var(--line);padding:7px 10px;text-align:left;vertical-align:top}
+.dlg th{background:var(--surface2);font-weight:600}
+.sw{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-bottom:1px solid var(--line)}
+.sw input{width:22px;height:22px;margin-top:2px;accent-color:var(--accent);flex:none}
+.sw b{display:block}
+.sw span{color:var(--muted);font-size:14px}
+.sw .btn{margin-left:auto;flex:none}
+.toasts{position:fixed;left:50%;transform:translateX(-50%);bottom:84px;z-index:50;display:flex;flex-direction:column;gap:8px;align-items:center;width:min(560px,calc(100vw - 24px));pointer-events:none}
+@media (min-width:900px){.toasts{bottom:24px}}
+.toast{background:var(--ink);color:var(--bg);padding:11px 16px;border-radius:12px;font-size:15px;box-shadow:0 8px 28px rgba(0,0,0,.25);animation:in .2s ease-out}
+@keyframes in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.mono{font-family:var(--mono)}
+/* ===== Слайдтардағы көк дизайн (11–13-слайдтар) ===== */
+:root{
+  --bg:#F3F7FD; --surface:#FFFFFF; --surface2:#EEF3FB; --ink:#102C55; --muted:#5A6B88; --line:#D6E1F2;
+  --accent:#1764D5; --accent-ink:#FFFFFF; --accent-soft:#E8F1FF; --focus:#1764D5;
+  --shadow:0 1px 2px rgba(16,44,85,.06),0 6px 18px rgba(16,44,85,.07);
+  --s-NEW-fg:#1764D5; --s-NEW-bg:#E8F1FF;
+  --s-REVIEW-fg:#6B4F00; --s-REVIEW-bg:#FFF6D6;
+  --s-ACCEPTED-fg:#0A5C73; --s-ACCEPTED-bg:#DDF1F7;
+  --s-IN_PROGRESS-fg:#B15F00; --s-IN_PROGRESS-bg:#FFF1D9;
+  --s-DONE-fg:#1B7A44; --s-DONE-bg:#E1F4E9;
+  --s-REJECTED-fg:#A12525; --s-REJECTED-bg:#FADFDF;
+  --nav:#123368; --nav2:#0E2956; --navtxt:#DCE7FA; --navact:#2B66BD;
+}
+h1,h2,h3,.page-h h1{color:var(--ink)}
+.page-h h1{font-weight:700;letter-spacing:-.015em}
+.side{background:var(--nav)!important;border-right:0;color:var(--navtxt)}
+.side .brand{color:#fff;font-weight:700}
+.side .who{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);color:#fff}
+.side .who span{color:#B9CCEE}
+.side .who::before{background-color:rgba(255,255,255,.16)!important}
+.nav button{color:var(--navtxt);border-radius:8px}
+.nav button:hover{background:rgba(255,255,255,.09)}
+.nav button[aria-current="page"]{background:var(--navact);color:#fff;box-shadow:none}
+.nav .badge{background:#fff;color:var(--nav)}
+.side .foot{color:#9FB6DD;border-color:rgba(255,255,255,.16)}
+.side .foot .lk,.side .lk{color:#DCE7FA}
+.side .foot .cap{border-top-color:rgba(255,255,255,.16)}
+.mbrand{color:var(--ink)}
+@media (max-width:899px){.side{background:var(--nav)!important;border-top:0}.nav button{color:#B9CCEE}.nav button[aria-current="page"]{background:var(--navact);color:#fff}}
+.tile{background:#E8F1FF;border:1.5px solid transparent;box-shadow:none;border-radius:14px}
+.tile::before{display:none}
+.tile .n{color:var(--ink);font-weight:700}
+.tile .l{color:var(--muted)}
+.tile[aria-pressed="true"],button.tile:hover{border-color:var(--accent)}
+.bars .track{background:#E3ECFA;border-radius:4px;height:12px}
+.bars .fill{background:var(--accent);border-radius:4px}
+.btn{background:var(--accent);border-color:var(--accent);box-shadow:none;border-radius:8px}
+.btn.ghost{background:transparent;color:var(--accent);border-color:var(--accent)}
+.filebtn{background:#E8F1FF!important;color:var(--accent)!important;border-color:#E8F1FF!important;font-weight:700}
+.card,.item,.mapbox,.lg{border-color:var(--line);box-shadow:var(--shadow)}
+.main .card{border-radius:14px}
+/* қызметкер кестесі */
+.thead{display:grid;grid-template-columns:76px minmax(0,1fr) 150px;gap:12px;padding:8px 16px;font-size:13px;font-weight:700;color:var(--muted);background:#E8F1FF;border-radius:10px;margin-bottom:8px}
+.tlist{gap:8px}
+.item.trow{display:grid;grid-template-columns:76px minmax(0,1fr) 150px;gap:12px;align-items:center;padding:12px 16px;border-radius:10px;box-shadow:var(--shadow)}
+.item.trow .rid{font-size:15px;color:var(--ink);font-weight:600}
+.item.trow .tcat{display:flex;flex-direction:column;min-width:0}
+.item.trow .tcat b{font-weight:600}
+.item.trow .tcat small{color:var(--muted);font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.item.trow .chip{justify-self:stretch;justify-content:center;border-radius:6px;padding:6px 8px}
+@media (max-width:640px){.thead,.item.trow{grid-template-columns:62px minmax(0,1fr) 108px;gap:8px;padding-left:10px;padding-right:10px}.item.trow .chip{font-size:12px;padding:5px 4px}}
+
+.mbrand svg rect:nth-child(3){fill:#123368}
+</style>
+<div class="toasts" id="toasts" aria-live="polite" aria-atomic="false"></div>
+<dialog id="dlg" aria-labelledby="dlg-t"><div class="dlg" id="dlg-body"></div></dialog>
+
+<script>
+"use strict";
+/* ---------- Деректер: санаттар, қызметтер, мәртебелер ---------- */
+const CATS=[
+ {id:'light',name:'Көше жарығы',short:'Жарық',svc:'light',pri:'Орташа',due:'3 күн',base:750},
+ {id:'road',name:'Жол шұңқыры',short:'Жол',svc:'road',pri:'Орташа',due:'7 күн',base:1200},
+ {id:'trash',name:'Қоқыс',short:'Қоқыс',svc:'green',pri:'Төмен',due:'2 күн',base:600},
+ {id:'water',name:'Су құбыры',short:'Су',svc:'water',pri:'Орташа',due:'1 күн',base:450},
+ {id:'hole',name:'Ашық құдық, үзілген сым',short:'Құдық, сым',svc:'emerg',pri:'Шұғыл',due:'2 сағат',base:0,urgent:true},
+ {id:'other',name:'Басқа',short:'Басқа',svc:null,pri:'Анықталмаған',due:'1 күн ішінде бағыттау',base:0}
+];
+const SVC={light:'Қалалық жарық қызметі',road:'Жол қызметі',green:'Абаттандыру бөлімі',emerg:'Авариялық қызмет',water:'Су арнасы'};
+const EMP={light:'Гүлнәр',road:'Ермек',green:'Серік',emerg:'Бауыржан',water:'Нұрлан'};
+const DISTS=[
+ {id:'alatau',n:'Алатау',pts:'30,40 230,30 250,140 190,175 30,160',c:[130,95],base:330},
+ {id:'zhetysu',n:'Жетісу',pts:'230,30 400,40 410,150 330,175 250,140',c:[320,95],base:500},
+ {id:'turksib',n:'Түрксіб',pts:'400,40 600,60 590,175 500,190 410,150',c:[500,115],base:420},
+ {id:'nauryzbay',n:'Наурызбай',pts:'30,160 190,175 200,300 110,330 30,300',c:[105,235],base:260},
+ {id:'auezov',n:'Әуезов',pts:'190,175 250,140 330,175 320,265 200,300',c:[255,225],base:450},
+ {id:'almaly',n:'Алмалы',pts:'330,175 410,150 500,190 480,270 320,265',c:[410,215],base:360},
+ {id:'medeu',n:'Медеу',pts:'500,190 590,175 610,330 470,340 480,270',c:[545,255],base:280},
+ {id:'bostandyk',n:'Бостандық',pts:'200,300 320,265 480,270 470,340 430,395 240,390 110,330',c:[320,325],base:400}
+];
+const distOf=id=>DISTS.find(d=>d.id===id);
+const ST={
+ NEW:{n:'Жаңа өтініш',d:'Өтініш жүйеге тіркелді және қарауды күтуде.'},
+ REVIEW:{n:'Қарастырылуда',d:'Жауапты тарап өтініштің мазмұнын тексеруде.'},
+ ACCEPTED:{n:'Орындауға қабылданды',d:'Өтініш мақұлданып, жұмыс жоспарланды.'},
+ IN_PROGRESS:{n:'Орындалуда',d:'Мәселені шешу жұмыстары жүргізілуде.'},
+ DONE:{n:'Орындалды',d:'Жұмыс аяқталды және мәселе шешілді.'},
+ REJECTED:{n:'Қабылданбады',d:'Өтініш негізсіз немесе қайталанған деп танылды.'}
+};
+/* Ауысу кестесі: сервер тек осы бес ауысуға рұқсат береді */
+const TR=[
+ {from:'NEW',to:'REVIEW',who:'admin'},
+ {from:'REVIEW',to:'ACCEPTED',who:'admin',need:'Жауапты қызмет'},
+ {from:'REVIEW',to:'REJECTED',who:'admin',need:'Бас тарту себебі'},
+ {from:'ACCEPTED',to:'IN_PROGRESS',who:'employee',need:'Орындаушы'},
+ {from:'IN_PROGRESS',to:'DONE',who:'employee',need:'Нәтиже туралы жазба'}
+];
+const ROLE_NAME={resident:'Тұрғын',employee:'Қызметкер',admin:'Әкімші'};
+const SESSION=__SESSION__;
+const ME=SESSION.uid;
+const RESIDENT='u1';
+const ROLE=SESSION.role;
+
+const ICO={
+ NEW:'<circle cx="8" cy="8" r="6"/><path d="M8 5v6M5 8h6"/>',
+ REVIEW:'<circle cx="7" cy="7" r="4"/><path d="M10 10l3.5 3.5"/>',
+ ACCEPTED:'<rect x="3" y="3" width="10" height="10" rx="2"/><path d="M5.5 8l2 2 3-4"/>',
+ IN_PROGRESS:'<circle cx="8" cy="8" r="6"/><path d="M8 4.5V8l2.5 1.5"/>',
+ DONE:'<circle cx="8" cy="8" r="6"/><path d="M5.5 8.2l1.8 1.8 3.2-4"/>',
+ REJECTED:'<circle cx="8" cy="8" r="6"/><path d="M5.7 5.7l4.6 4.6M10.3 5.7l-4.6 4.6"/>',
+ plus:'<path d="M8 3v10M3 8h10"/>',
+ list:'<path d="M5 4h8M5 8h8M5 12h8M2.5 4h.01M2.5 8h.01M2.5 12h.01"/>',
+ inbox:'<path d="M2.5 9.5l1.5-6h8l1.5 6v3h-11zM2.5 9.5h3l1 1.5h3l1-1.5h3"/>',
+ chart:'<path d="M3 13V8M7 13V3M11 13V6M14 13H2"/>',
+ home:'<path d="M2.5 8L8 3l5.5 5M4 7v6h8V7"/>',
+ map:'<path d="M2 4l4-1.5 4 1.5 4-1.5v9.5l-4 1.5-4-1.5-4 1.5zM6 2.5v10M10 4v10"/>',
+ user:'<circle cx="8" cy="5.5" r="2.5"/><path d="M3 13.5c.5-3 2.5-4 5-4s4.5 1 5 4"/>'
+};
+const svg=(k,s=16)=>`<svg width="${s}" height="${s}" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICO[k]}</svg>`;
+const empChip=s=>s==='ACCEPTED'?`<span class="chip" style="--fg:var(--s-NEW-fg);--bg:var(--s-NEW-bg)">${svg('NEW')}Жаңа</span>`:chip(s);
+const chip=s=>`<span class="chip" style="--fg:var(--s-${s}-fg);--bg:var(--s-${s}-bg)">${svg(s)}${ST[s].n}</span>`;
+
+/* ---------- Көмекші функциялар ---------- */
+const $=(s,r=document)=>r.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const p2=n=>String(n).padStart(2,'0');
+const fmt=t=>{const d=new Date(t);return `${p2(d.getDate())}.${p2(d.getMonth()+1)} ${p2(d.getHours())}:${p2(d.getMinutes())}`};
+const ago=t=>{const m=Math.max(1,Math.round((Date.now()-t)/60000));if(m<60)return m+' минут бұрын';const h=Math.round(m/60);if(h<24)return h+' сағат бұрын';return Math.round(h/24)+' күн бұрын'};
+const catOf=id=>CATS.find(c=>c.id===id);
+const byId=id=>S.reqs.find(r=>r.id===id);
+const HOUR=3600e3;
+
+/* ---------- Күй ---------- */
+let S=null;
+function seed(){
+  const now=Date.now();
+  const mk=(id,cat,addr,desc,owner,status,hoursAgo,o={})=>{
+    const created=now-hoursAgo*HOUR;
+    const path={NEW:['NEW'],REVIEW:['NEW','REVIEW'],ACCEPTED:['NEW','REVIEW','ACCEPTED'],IN_PROGRESS:['NEW','REVIEW','ACCEPTED','IN_PROGRESS'],DONE:['NEW','REVIEW','ACCEPTED','IN_PROGRESS','DONE'],REJECTED:['NEW','REVIEW','REJECTED']}[status];
+    const upd=o.upd??Math.max(0.3,hoursAgo*0.35);
+    const hist=path.map((to,i)=>({t:i===0?created:created+(now-upd*HOUR-created)*i/(path.length-1||1),from:i?path[i-1]:null,to,by:i===0?'Тұрғын':(to==='REVIEW'||to==='ACCEPTED'||to==='REJECTED'?'Әкімші':EMP[o.svc||'light'])}));
+    return {id,cat,addr,desc,owner,status,svc:o.svc||null,urgent:!!catOf(cat).urgent,created,updated:now-upd*HOUR,hist,
+      result:o.result||'',reason:o.reason||'',notes:o.notes||[],disputed:false,handled:false,unseen:false,photo:!!o.photo};
+  };
+  const reqs=[
+   mk(1046,'light','Розыбакиев көшесі, 150','Екі шам бір аймақта жанбайды.','u14','ACCEPTED',30,{svc:'light'}),
+   mk(1045,'light','Төле би көшесі, 112','Үш шам қатарынан сөніп қалған, түнде қараңғы.','u2','NEW',2),
+   mk(1044,'hole','Абай даңғылы, 31, подъезд алды','Құдық қақпағы жоқ, жанында балалар ойнайды.','u3','NEW',5,{photo:true}),
+   mk(1042,'light','Абай даңғылы, 25','Көше шамы істемей тұр.','u1','ACCEPTED',20,{svc:'light',upd:6,notes:[{t:now-4*HOUR,by:'Түнгі ауысым',text:'Тіректің түбі шірігендей болып көрінеді, сатымен барған жөн.'}]}),
+   mk(1041,'road','Сәтбаев көшесі, 90','Жолда терең шұңқыр бар.','u4','IN_PROGRESS',70,{svc:'road',upd:8}),
+   mk(1040,'trash','Райымбек даңғылы, 214, аялдама','Қоқыс жәшігі толып, айналасына шашылып жатыр.','u1','REVIEW',9,{upd:3}),
+   mk(1039,'water','Төле би көшесі, 59','Қабырғадан су ағып тұр.','u5','ACCEPTED',26,{svc:'water',upd:10}),
+   mk(1038,'trash','Жандосов көшесі, 8','Контейнер толып кетті.','u1','DONE',96,{svc:'green',upd:20,result:'Контейнер босатылды, айналасы тазаланды.'}),
+   mk(1037,'road','Назарбаев даңғылы, 100','Асфальт жарылған.','u6','REJECTED',110,{upd:60,reason:'Бұл мекенжай бойынша 1031-өтініш бұрын тіркелген, қайталанған өтініш.'}),
+   mk(1036,'light','Сейфуллин даңғылы, 300','Аялдамадағы шам жанбайды.','u7','DONE',120,{svc:'light',upd:50,result:'Шам ауыстырылды, жарық жанып тұр.'}),
+   mk(1035,'light','Төле би көшесі, 130','Шам жыпылықтайды.','u8','IN_PROGRESS',40,{svc:'light',upd:5}),
+   mk(1034,'light','Жібек жолы, 40','Үш шамның біреуі жанбайды.','u9','ACCEPTED',50,{svc:'light',upd:18}),
+   mk(1033,'hole','Қабанбай батыр көшесі, 77','Үзілген сым жерде жатыр.','u10','ACCEPTED',3,{svc:'emerg',upd:1,photo:true}),
+   mk(1032,'trash','Гоголь көшесі, 20','Қоқыс бірнеше күн шығарылмаған.','u11','DONE',140,{svc:'green',upd:90,result:'Қоқыс шығарылды.'}),
+   mk(1031,'road','Назарбаев даңғылы, 98','Жол шетінде шұңқыр.','u12','DONE',150,{svc:'road',upd:70,result:'Шұңқыр жабылды.'}),
+   mk(1030,'other','Мәлік Ғабдуллин көшесі, 5','Ойын алаңындағы орындық сынған.','u13','REVIEW',12,{upd:7})
+  ];
+  return reqs;
+}
+function fresh(){
+  return {role:ROLE,view:{resident:'new',employee:'home',admin:'home'}[ROLE],mapF:'all',mapD:'',mapSel:null,users:null,audit:null,reqs:seed(),nextId:1047,
+    draft:{cat:'',addr:'',desc:'',dist:''},errs:{},busy:false,netErr:null,lastId:null,
+    openId:null,empSvc:SESSION.svc||'light',empFilter:'ACCEPTED',empQ:'',empOpen:null,
+    admSel:[],createdN:0,createdByCat:{},resolvedN:0,
+    flags:{offline:false,fail500:false,conflict:false,s401:false},foreign:false};
+}
+let PHOTO=null; // {name,size,url}: сессия ішінде ғана
+
+function save(){}
+
+/* ---------- Сервер имитациясы ---------- */
+/* ---------- Сервермен синхрондау (D1) ---------- */
+const SH=['reqs','nextId','createdN','createdByCat','resolvedN'];
+let REV=0,LASTJ='',inCall=0,pushTimer=null,Q=Promise.resolve();
+const shared=()=>{const o={};SH.forEach(k=>{o[k]=S[k]});return o;};
+const sjson=()=>JSON.stringify(shared());
+function applyShared(d){SH.forEach(k=>{if(d[k]!==undefined)S[k]=d[k];});LASTJ=sjson();}
+async function api(path,opt){
+  try{
+    const r=await fetch(path,Object.assign({credentials:'same-origin',headers:{'content-type':'application/json'}},opt||{}));
+    let j=null;try{j=await r.json();}catch(e){}
+    return {status:r.status,body:j};
+  }catch(e){return {status:0,body:null};}
+}
+async function pull(force){
+  const r=await api('/api/state'+(force?'':'?since='+REV));
+  if(r.status===200&&r.body){REV=r.body.rev;if(r.body.data){applyShared(r.body.data);return 'changed';}return 'same';}
+  if(r.status===401)return 'auth';
+  return 'err';
+}
+async function push(){
+  const j=sjson();if(j===LASTJ)return {ok:true};
+  const r=await api('/api/state',{method:'POST',body:JSON.stringify({baseRev:REV,data:shared()})});
+  if(r.status===200){REV=r.body.rev;LASTJ=j;return {ok:true};}
+  if(r.status===409&&r.body&&r.body.data){REV=r.body.rev;applyShared(r.body.data);return {ok:false,conflict:true};}
+  return {ok:false,code:r.status===401||r.status===403?r.status:(r.status||0)};
+}
+function syncSoon(){
+  clearTimeout(pushTimer);
+  pushTimer=setTimeout(async()=>{
+    if(inCall){syncSoon();return;}
+    if(sjson()===LASTJ)return;
+    const ps=await push();
+    if(ps.ok)return;
+    if(ps.conflict){render();toast('Деректер жаңартылды. Әрекетті қайталаңыз.');}
+    else{await pull(true);render();toast(ERRTXT[ps.code]||ERRTXT[500]);}
+  },250);
+}
+function run(work){
+  return new Promise(res=>setTimeout(async()=>{
+    if(S.flags.s401)return res({ok:false,code:401});
+    if(S.flags.offline)return res({ok:false,code:0});
+    if(S.flags.fail500){S.flags.fail500=false;return res({ok:false,code:500});}
+    inCall++;
+    try{
+      for(let i=0;i<3;i++){
+        const p=await pull(true);
+        if(p==='auth')return res({ok:false,code:401});
+        if(p==='err')return res({ok:false,code:0});
+        const out=work();
+        if(!out.ok)return res(out);
+        const ps=await push();
+        if(ps.ok)return res(out);
+        if(!ps.conflict){await pull(true);return res({ok:false,code:ps.code||500});}
+      }
+      res({ok:false,code:409});
+    }finally{inCall--;}
+  },250));
+}
+function call(work){const p=Q.then(()=>run(work));Q=p.catch(()=>{});return p;}
+const ERRTXT={
+ 0:'Байланыс үзілді. Мәтініңіз сақталды, желі қайта қосылған соң «Қайта жіберу» батырмасын басыңыз.',
+ 401:'Ұзақ үзіліс болды. Қайта кіріңіз, мәтініңіз сақталды.',
+ 403:'Бұл әрекетке сіздің рөліңіздің рұқсаты жоқ.',
+ 409:'Өтініш басқа қызметкер арқылы өзгерген. Карточка жаңартылды, әрекетті қайта таңдаңыз.',
+ 500:'Бізде ақау болып тұр. Бірнеше минуттан соң қайталап көріңіз.'
+};
+function transition(id,to,data={}){
+  return call(()=>{
+    const r=byId(id);
+    if(S.flags.conflict){S.flags.conflict=false;return {ok:false,code:409};}
+    const rule=TR.find(t=>t.from===r.status&&t.to===to);
+    if(!rule)return {ok:false,code:409};
+    if(rule.who!==S.role)return {ok:false,code:403};
+    if(to==='ACCEPTED'&&!data.svc)return {ok:false,code:400,msg:'Жауапты қызметті таңдаңыз.'};
+    if(to==='REJECTED'&&!(data.reason||'').trim())return {ok:false,code:400,msg:'Бас тарту себебін жазыңыз.'};
+    if(to==='DONE'&&!(data.result||'').trim())return {ok:false,code:400,msg:'Нәтиже туралы жазба жазыңыз.'};
+    const by=S.role==='admin'?'Әкімші':EMP[S.empSvc];
+    r.hist.push({t:Date.now(),from:r.status,to,by});
+    r.status=to;r.updated=Date.now();
+    if(to==='ACCEPTED')r.svc=data.svc;
+    if(to==='REJECTED')r.reason=data.reason.trim();
+    if(to==='DONE'){r.result=data.result.trim();S.resolvedN++;}
+    r.unseen=true;
+    return {ok:true};
+  });
+}
+
+/* ---------- Негізгі көрініс ---------- */
+const LOGO=`<svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true"><rect x="3" y="17" width="7" height="12" rx="1.5" fill="#8DB8FF"/><rect x="12.5" y="9" width="7" height="20" rx="1.5" fill="#4F8EF0"/><rect x="22" y="2" width="7" height="27" rx="1.5" fill="#FFFFFF"/></svg>`;
+
+function photoHtml(r){
+  if(r.photoId)return `<dt>Фото</dt><dd><a href="/api/photos/${r.photoId}" target="_blank" rel="noopener"><img class="ph" src="/api/photos/${r.photoId}" alt="Тұрғын тіркеген фото" loading="lazy"></a></dd>`;
+  return r.photo?'<dt>Фото</dt><dd>Тіркелген</dd>':'';
+}
+function demoBar(){const d=$('#demo');if(d)d.remove();}
+function banners(){
+  let h='';
+  if(S.flags.s401)h+=`<div class="banner fail" role="alert"><span class="grow">${ERRTXT[401]}</span><button data-a="relogin">Қайта кіру</button></div>`;
+  if(S.flags.offline)h+=`<div class="banner warn" role="status"><span class="grow">Желі жоқ. Мәтін құрылғыда сақталады, байланыс қалпына келген соң жіберіледі.</span></div>`;
+  return h;
+}
+function shell(nav,body,who){
+  const unseen=S.reqs.filter(r=>r.owner===ME&&r.unseen).length;
+  const items=nav.map(n=>`<button data-a="nav" data-v="${n.v}" ${S.view===n.v||(n.alt&&n.alt.includes(S.view))?'aria-current="page"':''}>${svg(n.i,20)}<span>${n.t}</span>${n.b?`<span class="badge" aria-label="${n.b} жаңарту">${n.b}</span>`:''}</button>`).join('');
+  return `<div class="shell"><aside class="side"><div class="brand">${LOGO}CityFlow</div>${who.side}<nav class="nav" aria-label="Бөлімдер">${items}</nav><div class="foot"><button class="lk" data-a="logout">Шығу</button>${ROLE==='admin'?'<button class="lk" data-a="reset">Демо деректерді қалпына келтіру</button>':''}<div class="cap">ИС24-01 · IT-инфрақұрылым<br>Әл-Фараби атындағы ҚазҰУ, 2026</div></div></aside>
+  <main class="main" id="main"><div class="mbrand"><span style="display:flex;gap:10px;align-items:center">${LOGO}CityFlow</span><span class="u">${who.mob}<button class="lk" data-a="logout">Шығу</button></span></div>${banners()}${body}</main></div>`;
+}
+function render(){
+  demoBar();
+  let html='';
+  if(S.role==='resident')html=residentUI();
+  else if(S.role==='employee')html=employeeUI();
+  else html=adminUI();
+  $('#app').innerHTML=html;
+  postRender();
+}
+
+/* ---------- ТҰРҒЫН ---------- */
+function residentUI(){
+  const unseen=S.reqs.filter(r=>r.owner===ME&&r.unseen).length;
+  const nav=[{v:'new',t:'Басты бет',i:'home',alt:['done']},{v:'list',t:'Өтініштер',i:'list',b:unseen||0,alt:['detail']},{v:'profile',t:'Профиль',i:'user'}];
+  const who={side:`<div class="who"><b>${esc(SESSION.name)}</b><span>Тұрғын</span></div>`,mob:esc(SESSION.name)};
+  let body='';
+  if(S.view==='new')body=formView()+notifBlock();
+  else if(S.view==='profile')body=profileView();
+  else if(S.view==='done')body=doneView();
+  else if(S.view==='list')body=listView();
+  else if(S.view==='detail')body=detailView();
+  else if(S.view==='forbid')body=forbidView();
+  return shell(nav,body,who);
+}
+function fld(id,label,input,hint,cls=''){
+  const e=S.errs[id];
+  return `<div class="field ${e?'bad':''} ${cls}"><label for="f-${id}">${label}</label>${hint?`<span class="hint">${hint}</span>`:''}${input}<p class="err" id="e-${id}" ${e?'role="alert"':''}>${esc(e||'')}</p></div>`;
+}
+function formView(){
+  const d=S.draft;
+  const sel=`<select id="f-cat" data-bind="cat" aria-describedby="e-cat" ${S.errs.cat?'aria-invalid="true"':''}><option value="">Санатты таңдаңыз</option>${CATS.map(c=>`<option value="${c.id}" ${d.cat===c.id?'selected':''}>${c.name}</option>`).join('')}</select>`;
+  const addr=`<input type="text" id="f-addr" data-bind="addr" value="${esc(d.addr)}" placeholder="Мысалы: Абай даңғылы, 25" autocomplete="street-address" aria-describedby="e-addr" ${S.errs.addr?'aria-invalid="true"':''}>`;
+  const dsel=`<select id="f-dist" data-bind="dist" aria-describedby="e-dist" ${S.errs.dist?'aria-invalid="true"':''}><option value="">Ауданды таңдаңыз</option>${DISTS.map(x=>`<option value="${x.id}" ${d.dist===x.id?'selected':''}>${x.n} ауданы</option>`).join('')}</select>`;
+  const desc=`<textarea id="f-desc" data-bind="desc" maxlength="300" placeholder="Мысалы: шам жанбайды" aria-describedby="e-desc" ${S.errs.desc?'aria-invalid="true"':''}>${esc(d.desc)}</textarea><span class="count" id="cnt">${d.desc.length} / 300</span>`;
+  const ph=`<div class="photo-row"><span class="btn ghost sm filebtn">${PHOTO?'Басқа фото таңдау':'Фото тіркеу'}<input type="file" id="f-photo" accept="image/jpeg,image/png,image/webp" aria-describedby="e-photo"></span>${PHOTO?`<img src="${PHOTO.url}" alt="Тіркелген фото алдын ала көрінісі"><button type="button" class="btn ghost sm" data-a="rmphoto">Алып тастау</button>`:''}</div>`;
+  const net=S.netErr!==null?`<div class="banner fail" role="alert"><span class="grow">${ERRTXT[S.netErr]}</span>${S.netErr===401?'':'<button type="button" data-a="send">Қайта жіберу</button>'}</div>`:'';
+  return `<div class="form"><div class="page-h"><h1>Жаңа өтініш</h1><p class="lead">Бес өріс, соңғысы міндетті емес. Аты мен телефоныңыз аккаунтта бар.</p></div>
+  <form id="f" novalidate><div class="card">
+   ${fld('cat','Мәселе санаты',sel)}
+   ${fld('addr','Мекенжай',addr)}
+   ${fld('dist','Аудан',dsel)}
+   ${fld('desc','Қысқаша сипаттама',desc)}
+   ${fld('photo','Фото <span class="hint">(қалауыңызша)</span>',ph,'',S.errs.photo?'':'')}
+  </div>${net}<div class="sendbar"><button class="btn" type="submit" id="send" ${S.busy?'disabled':''}>${S.busy?'Жіберіліп жатыр…':'Өтінішті жіберу'}</button></div></form></div>`;
+}
+function doneView(){
+  const r=byId(S.lastId);
+  return `<div class="done-box"><div class="tick">${svg('DONE',30)}</div><h1>Өтініш қабылданды</h1>
+  <p class="lead">Өтініш нөмірі <span class="idbig">№${r.id}</span>, жіберілген уақыты ${fmt(r.created)}.</p>
+  <p class="lead" style="margin-top:12px">Өтініш әкімшіге түсті, қаралған кезде хабарлаймыз. Мәртебесін «Өтініштер» бөлімінен көре аласыз.</p>
+  <div class="row-btns"><button class="btn" data-a="open" data-id="${r.id}">Өтінішті қарау</button><button class="btn ghost" data-a="nav" data-v="new">Тағы бір өтініш</button></div></div>`;
+}
+function listView(){
+  const mine=S.reqs.filter(r=>r.owner===ME).sort((a,b)=>b.updated-a.updated);
+  const items=mine.map(r=>`<li><button class="item" data-a="open" data-id="${r.id}"><div class="top"><span class="rid">№${r.id}</span><span class="cat">${catOf(r.cat).name}</span>${r.unseen?'<span class="upd">Жаңарды</span>':''}</div><div class="addr">${esc(r.addr)}</div><div class="meta">${chip(r.status)}<span>Соңғы жаңарту: ${ago(r.updated)}</span></div></button></li>`).join('');
+  return `<div class="page-h"><h1>Менің өтініштерім</h1><p class="lead">Мұнда тек өзіңіз жіберген өтініштер көрінеді.</p></div>
+  ${mine.length?`<ul class="list" style="max-width:720px">${items}</ul>`:`<div class="empty"><b>Әзірге өтінішіңіз жоқ.</b>Бірдеңе байқасаңыз, осы жерден жазыңыз.<div class="row-btns" style="justify-content:center"><button class="btn" data-a="nav" data-v="new">Жаңа өтініш</button></div></div>`}`;
+}
+const STAGES=['Жіберді','Күтіп отыр','Қабылданды','Жұмыс жүріп жатыр','Жабылды'];
+function detailView(){
+  const r=byId(S.openId);
+  const idx={NEW:0,REVIEW:1,ACCEPTED:2,IN_PROGRESS:3,DONE:4,REJECTED:1}[r.status];
+  const when=to=>{const h=r.hist.find(x=>x.to===to);return h?fmt(h.t):''};
+  const cap=i=>{
+    if(i===0)return `Өтініш нөмірі №${r.id}, жіберілген уақыты ${fmt(r.created)}`;
+    if(i===1)return r.status==='REVIEW'?'«Қаралып жатыр» белгісі':'Өтініш қаралды, '+when('REVIEW');
+    if(i===2)return `Жауапты қызмет: ${SVC[r.svc]}`;
+    if(i===3)return `Соңғы жаңарту: ${fmt(r.updated)}`;
+    return '';
+  };
+  let steps='';
+  const last=r.status==='REJECTED'?1:4;
+  for(let i=0;i<=last;i++){
+    const cls=r.status==='REJECTED'&&i===1?'fail':i<idx?'pass':i===idx?(r.status==='DONE'?'pass':'cur'):'future';
+    const mk=cls==='pass'?'✓':cls==='fail'?'✕':i+1;
+    let extra='';
+    if(i===1&&r.status==='REJECTED')extra=`<p>Өтініш қабылданбады. Себебі төменде жазылған.</p><div class="reason"><b>Себебі:</b> ${esc(r.reason)}</div>`;
+    else if(i===4&&r.status==='DONE')extra=`<div class="result"><b>Нәтиже:</b> ${esc(r.result)}</div>${r.disputed?'<p class="sent-note">Сіздің хабарыңыз әкімшіге жіберілді.</p>':`<div class="row-btns" style="margin-top:12px"><button class="btn ghost sm" data-a="dispute" data-id="${r.id}">Мәселе қалды</button></div><p class="sent-note" style="margin-top:8px">Жұмыс жасалды деп жабылса да, мәселе сол күйі тұрса, осы батырма арқылы әкімшіге хабарлаңыз. Бір өтінішке бір рет жазуға болады.</p>`}`;
+    else if(cls!=='future')extra=cap(i)?`<p>${cap(i)}</p>`:'';
+    steps+=`<li class="${cls}"><span class="mk" aria-hidden="true">${mk}</span><div><h3>${STAGES[i]}${cls==='cur'?' <span class="sr">(қазір осы кезеңде)</span>':''}</h3>${extra}</div></li>`;
+  }
+  return `<div class="detail"><button class="back" data-a="nav" data-v="list">← Менің өтініштерім</button>
+  <div class="top" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span class="idbig">№${r.id}</span>${chip(r.status)}</div>
+  <h2>${catOf(r.cat).name}</h2>
+  <dl class="kv"><dt>Мекенжай</dt><dd>${esc(r.addr)}</dd><dt>Сипаттама</dt><dd>${esc(r.desc)}</dd>${photoHtml(r)}</dl>
+  <div class="card"><h3 style="font-size:17px">Өтініштің жолы</h3><ol class="steps">${steps}</ol></div>
+  <div class="hist"><h3>Тарих</h3><ul>${r.hist.slice().reverse().map(h=>`<li><time>${fmt(h.t)}</time>${chip(h.to)}</li>`).join('')}</ul></div></div>`;
+}
+function forbidView(){
+  return `<div class="forbid card"><h2>Бұл өтініш сізге тиесілі емес</h2><p class="lead">Сервер өтініштің иесін тексерді: №1045 басқа адамның жазбасы, сондықтан мазмұны көрсетілмейді. Өз өтініштеріңіз «Менің өтініштерім» бөлімінде.</p><div class="row-btns"><button class="btn" data-a="nav" data-v="list">Менің өтініштерім</button></div></div>`;
+}
+
+/* ---------- ҚЫЗМЕТКЕР ---------- */
+function empList(){
+  const mine=S.reqs.filter(r=>r.svc===S.empSvc&&['ACCEPTED','IN_PROGRESS','DONE'].includes(r.status));
+  const q=S.empQ.trim().toLowerCase();
+  let list;
+  if(q)list=mine.filter(r=>String(r.id).includes(q.replace('№',''))||r.addr.toLowerCase().includes(q));
+  else list=mine.filter(r=>r.status===S.empFilter);
+  list.sort((a,b)=>S.empFilter==='DONE'&&!q?b.updated-a.updated:(b.urgent-a.urgent)||(a.created-b.created));
+  return {mine,list};
+}
+function employeeUI(){
+  const nav=[{v:'home',t:'Басты бет',i:'home'},{v:'queue',t:'Өтініштер',i:'inbox'},{v:'map',t:'Карта',i:'map'},{v:'profile',t:'Профиль',i:'user'}];
+  if(!['home','queue','map','profile'].includes(S.view))S.view='home';
+  const who={side:`<div class="who"><b>${EMP[S.empSvc]}</b><span>Қызметкер</span></div>`,mob:EMP[S.empSvc]};
+  const {mine,list}=empList();
+  const cnt=s=>mine.filter(r=>r.status===s).length;
+  const tile=(s,l)=>`<button class="tile" data-a="efilter" data-v="${s}" aria-pressed="${!S.empQ&&S.empFilter===s}"><span class="n">${cnt(s)}</span><span class="l">${l}</span></button>`;
+  const rows=list.map(r=>`<li><button class="item trow" data-a="eopen" data-id="${r.id}" aria-current="${S.empOpen===r.id}"><span class="rid">#${r.id}</span><span class="tcat"><b>${catOf(r.cat).name}</b>${r.urgent&&r.status!=='DONE'?' <span class="urg">Шұғыл</span>':''}<small>${esc(r.addr)}</small></span>${empChip(r.status)}</button></li>`).join('');
+  const listH=list.length?`<div class="thead"><span>ID</span><span>Мәселе</span><span>Мәртебе</span></div><ul class="list tlist">${rows}</ul>`:`<div class="empty"><b>${S.empQ?'Ештеңе табылмады.':'Бұл тізім бос.'}</b>${S.empQ?'Нөмірді немесе мекенжайдың бір бөлігін басқаша жазып көріңіз.':'Жаңа тапсырма түскенде осында көрінеді.'}</div>`;
+  const open=S.empOpen&&byId(S.empOpen)&&byId(S.empOpen).svc===S.empSvc?byId(S.empOpen):null;
+  const qbody=`<div class="page-h"><h1>Қызметке бағытталған өтініштер</h1><p class="lead">${SVC[S.empSvc]}. Шұғыл өтініштер жоғарыда, содан кейін ең ескілері.</p></div>
+  <div class="tiles">${tile('ACCEPTED','Жаңа')}${tile('IN_PROGRESS','Орындалуда')}${tile('DONE','Орындалды')}</div>
+  <div class="split emp"><div class="${open?'emp-list-hide':''}">
+   <div class="toolbar"><label class="sr" for="eq">Нөмір немесе мекенжай бойынша іздеу</label><input type="search" id="eq" data-bind="empQ" placeholder="Нөмір немесе мекенжай, мысалы: Төле би" value="${esc(S.empQ)}"></div>${listH}</div>
+   <div>${open?empDetail(open):`<div class="empty"><b>Тапсырманы таңдаңыз</b>Мәліметі, жұмыс батырмалары және ішкі жазба осында ашылады.</div>`}</div></div>`;
+  let body=qbody;
+  if(S.view==='home')body=empHome(mine);
+  else if(S.view==='map')body=mapView();
+  else if(S.view==='profile')body=profileView();
+  return shell(nav,body,who);
+}
+function empHome(mine){
+  const cnt=s=>mine.filter(r=>r.status===s).length;
+  const tile=(s,l)=>`<button class="tile" data-a="ehome" data-v="${s}"><span class="n">${cnt(s)}</span><span class="l">${l}</span></button>`;
+  const total=mine.length,done=cnt('DONE'),pct=total?Math.round(done/total*100):0;
+  const byC={};for(const r of mine)byC[r.cat]=(byC[r.cat]||0)+1;
+  const arr=CATS.filter(c=>byC[c.id]).map(c=>({c,n:byC[c.id]}));
+  const mx=Math.max(1,...arr.map(x=>x.n));
+  const bars=arr.map(x=>`<li><span>${x.c.short}</span><div class="track" role="img" aria-label="${x.c.short}: ${x.n}"><div class="fill" style="width:${Math.max(4,x.n/mx*100)}%"></div></div><span class="v">${x.n}</span></li>`).join('');
+  const recent=mine.slice().sort((a,b)=>b.updated-a.updated).slice(0,5).map(r=>`<li><button class="item" data-a="eto" data-id="${r.id}"><div class="top"><span class="rid">№${r.id}</span>${r.urgent&&r.status!=='DONE'?'<span class="urg">Шұғыл</span>':''}<span class="cat">${catOf(r.cat).name}</span></div><div class="addr">${esc(r.addr)}</div><div class="meta">${chip(r.status)}<span>${ago(r.updated)}</span></div></button></li>`).join('');
+  return `<div class="page-h"><h1>Басты бет</h1><p class="lead">${SVC[S.empSvc]}. Бөлімге бағытталған өтініштер мен жұмыс барысы.</p></div>
+  <div class="tiles">${tile('ACCEPTED','Жаңа')}${tile('IN_PROGRESS','Орындалуда')}${tile('DONE','Орындалды')}</div>
+  <div class="grid2"><section class="card"><div class="sec-h"><h2>Бөлім көрсеткіштері</h2></div><div class="tiles" style="grid-template-columns:repeat(2,minmax(0,1fr));margin-bottom:12px"><div class="tile"><span class="n">${total}</span><span class="l">Барлық тапсырма</span></div><div class="tile"><span class="n">${pct}%</span><span class="l">Орындалу үлесі</span></div></div>${bars?`<ul class="bars">${bars}</ul>`:'<div class="empty">Әзірге тапсырма жоқ.</div>'}</section>
+  <section class="card"><div class="sec-h"><h2>Соңғы жаңарғандар</h2></div>${recent?`<ul class="list">${recent}</ul>`:'<div class="empty"><b>Әзірге тапсырма жоқ.</b>Әкімші бағыттағанда осында көрінеді.</div>'}</section></div>`;
+}
+function svcSelect(mob){
+  return `<select data-a-change="empsvc" aria-label="Қызметкер аккаунты (демо)" ${mob?'style="width:100%;min-height:40px;padding:6px 8px;font-size:14px"':''}>${Object.keys(SVC).map(k=>`<option value="${k}" ${S.empSvc===k?'selected':''}>${EMP[k]}, ${SVC[k]}</option>`).join('')}</select>`;
+}
+function empDetail(r){
+  const c=catOf(r.cat);
+  let act='';
+  if(r.status==='ACCEPTED')act=`<button class="btn" data-a="start" data-id="${r.id}" ${S.busy?'disabled':''}>Жұмысты бастау</button>`;
+  else if(r.status==='IN_PROGRESS')act=`<div class="field ${S.errs.result?'bad':''}"><label for="f-result">Нәтиже туралы жазба</label><span class="hint">Тұрғынға көрінеді.</span><textarea id="f-result" data-bind="result" placeholder="Мысалы: шам ауыстырылды">${esc(S.draftResult||'')}</textarea><p class="err" ${S.errs.result?'role="alert"':''}>${esc(S.errs.result||'')}</p></div><button class="btn" data-a="finish" data-id="${r.id}" ${S.busy?'disabled':''}>Орындалды деп белгілеу</button>`;
+  else act=`<div class="result"><b>Нәтиже:</b> ${esc(r.result)}</div>${r.disputed&&!r.handled?'<p class="sent-note"><b>Тұрғын келіспейді:</b> мәселе қалды дейді, әкімші қарайды.</p>':''}`;
+  return `<div class="card emp-detail"><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span class="idbig">№${r.id}</span>${empChip(r.status)}${r.urgent?'<span class="urg">Шұғыл</span>':''}</div>
+  <h2>${c.name}</h2>
+  <dl class="kv"><dt>Мекенжай</dt><dd><button class="addrbtn" data-a="map" data-addr="${esc(r.addr)}" title="Картада ашу">${esc(r.addr)}</button></dd><dt>Сипаттама</dt><dd>${esc(r.desc)}</dd>${photoHtml(r)}<dt>Мақсатты мерзім</dt><dd>${c.due}</dd><dt>Тіркелген</dt><dd>${fmt(r.created)}</dd></dl>
+  <div class="sec">${act}</div>
+  <div class="sec"><h3>Ішкі жазба</h3><div class="internal"><div class="t">${svg('REVIEW',14)} Тек қызметкерлерге көрінеді</div>
+   ${r.notes.length?`<ul>${r.notes.map(n=>`<li><b>${esc(n.by)}</b> · ${fmt(n.t)}<br>${esc(n.text)}</li>`).join('')}</ul>`:'<ul><li>Жазба әлі жоқ. Ауысымды тапсыру кезінде осы жерге жазыңыз.</li></ul>'}
+   <label class="sr" for="f-note">Жаңа ішкі жазба</label><textarea id="f-note" data-bind="note" placeholder="Келесі қызметкерге айтатын нәрсе">${esc(S.draftNote||'')}</textarea>
+   <div style="margin-top:8px"><button class="btn sm" data-a="note" data-id="${r.id}">Жазбаны сақтау</button></div></div></div>
+  <div class="sec"><h3>Санат қате болса</h3><div class="inline"><div class="field"><label for="f-recat">Дұрыс санат</label><select id="f-recat">${CATS.map(x=>`<option value="${x.id}" ${x.id===r.cat?'selected':''}>${x.name}</option>`).join('')}</select></div><button class="btn ghost sm" data-a="recat" data-id="${r.id}">Санатты түзету</button></div><p class="sent-note" style="margin-top:8px">Өзгеріс тарихта сақталады.</p></div>
+  <div class="hist"><h3>Тарих</h3><ul>${r.hist.slice().reverse().map(h=>`<li><time>${fmt(h.t)}</time>${chip(h.to)}<span>${esc(h.by)}</span></li>`).join('')}${(r.log||[]).map(l=>`<li><time>${fmt(l.t)}</time><span>${esc(l.text)}</span></li>`).join('')}</ul></div></div>`;
+}
+
+/* ---------- ӘКІМШІ ---------- */
+function stats(){
+  const total=3000+S.createdN, solved=2400+S.resolvedN;
+  const by=CATS.map(c=>({c,n:c.base+(S.createdByCat[c.id]||0)})).sort((a,b)=>b.n-a.n);
+  return {total,solved,pct:Math.round(solved/total*1000)/10,by};
+}
+function adminUI(){
+  const nav=[{v:'home',t:'Басты бет',i:'home'},{v:'queue',t:'Өтініштер',i:'inbox'},{v:'map',t:'Карта',i:'map'},{v:'profile',t:'Профиль',i:'user'}];
+  if(!['home','queue','map','profile'].includes(S.view))S.view='home';
+  const who={side:`<div class="who"><b>${esc(SESSION.name)}</b><span>Әкімші</span></div>`,mob:esc(SESSION.name)};
+  const st=stats();
+  const queue=S.reqs.filter(r=>r.status==='NEW'||r.status==='REVIEW').sort((a,b)=>(b.urgent-a.urgent)||(a.created-b.created));
+  const sel=S.admSel.filter(id=>queue.some(r=>r.id===id));S.admSel=sel;
+  const rows=queue.map(r=>{
+    const c=catOf(r.cat);
+    const btn=r.status==='NEW'?`<button class="btn ghost sm" data-a="take" data-id="${r.id}">Қарауға алу</button>`:`<button class="btn sm" data-a="route" data-id="${r.id}">Бағыттау…</button>`;
+    return `<li><div class="qrow"><input type="checkbox" id="c${r.id}" data-a-change="sel" data-id="${r.id}" ${sel.includes(r.id)?'checked':''} aria-label="№${r.id} таңдау"><div class="b"><div class="top"><span class="rid">№${r.id}</span>${r.urgent?'<span class="urg">Шұғыл</span>':''}<b>${c.name}</b>${chip(r.status)}</div><span class="addr">${esc(r.addr)} · ${ago(r.created)}</span></div><div class="act">${btn}</div></div></li>`;
+  }).join('');
+  const bulk=sel.length?`<div class="bulk" role="region" aria-label="Таңдалғандармен әрекет"><b>Таңдалды: ${sel.length}</b><button class="btn ghost sm" data-a="bulktake">Қарауға алу</button><button class="btn sm" data-a="bulkroute">Ұсыныс бойынша бағыттау</button></div>`:'';
+  const max=Math.max(...st.by.map(x=>x.n));
+  const bars=st.by.map(x=>`<li><span>${x.c.short}</span><div class="track" role="img" aria-label="${x.c.short}: ${x.n} өтініш"><div class="fill" style="width:${Math.max(1,x.n/max*100)}%"></div></div><span class="v">${x.n.toLocaleString('ru-RU')} <small>${Math.round(x.n/st.total*100)}%</small></span></li>`).join('');
+  const cnt=s=>S.reqs.filter(r=>r.status===s).length;
+  const disp=S.reqs.filter(r=>r.disputed&&!r.handled);
+  const dispH=disp.length?`<div class="dispute"><b>Тұрғын келіспейді (${disp.length})</b><br>Жұмыс жабылды, бірақ тұрғын мәселе қалды деп хабарлады. Мәртебені кері өзгертуге болмайды, сондықтан жаңа өтініш ашылады.${disp.map(r=>`<div class="qrow" style="grid-template-columns:minmax(0,1fr) auto"><div class="b"><div class="top"><span class="rid">№${r.id}</span><b>${catOf(r.cat).name}</b></div><span class="addr">${esc(r.addr)}</span></div><div class="act"><button class="btn sm" data-a="reopen" data-id="${r.id}">Жаңа өтініш ашу</button></div></div>`).join('')}</div>`:'';
+  const dcount=DISTS.map(d=>({d,n:d.base+S.reqs.filter(r=>r.id>=1047&&r.dist===d.id).length})).sort((x,y)=>y.n-x.n);
+  const dmax=Math.max(...dcount.map(x=>x.n));
+  const dbars=dcount.map(x=>`<li><span>${x.d.n}</span><div class="track" role="img" aria-label="${x.d.n}: ${x.n} өтініш"><div class="fill" style="width:${Math.max(1,x.n/dmax*100)}%"></div></div><span class="v">${x.n.toLocaleString('ru-RU')} <small>${Math.round(x.n/st.total*100)}%</small></span></li>`).join('');
+  const svcRows=Object.keys(SVC).map(k=>{const l=S.reqs.filter(r=>r.svc===k);const dn=l.filter(r=>r.status==='DONE').length;const ip=l.filter(r=>r.status==='IN_PROGRESS').length;const p=l.length?Math.round(dn/l.length*100):0;return `<tr><td>${SVC[k]}</td><td>${l.length}</td><td>${ip}</td><td>${dn}</td><td><div class="track" style="min-width:60px" role="img" aria-label="${p}%"><div class="fill" style="width:${Math.max(2,p)}%"></div></div> <b>${p}%</b></td></tr>`;}).join('');
+  const tiles=`<div class="tiles"><div class="tile"><span class="n">${st.total.toLocaleString('ru-RU')}</span><span class="l">Барлық өтініш</span></div><div class="tile"><span class="n">${st.solved.toLocaleString('ru-RU')}</span><span class="l">Шешілген</span></div><div class="tile"><span class="n">${String(st.pct).replace('.',',')}%</span><span class="l">Шешілу үлесі</span></div></div>`;
+  const queueSec=`<section aria-labelledby="qh"><div class="sec-h"><h2 id="qh">Бағытталуды күтіп тұрғандар</h2><span>${queue.length} өтініш</span></div>${bulk}${queue.length?`<ul class="list">${rows}</ul>`:'<div class="empty"><b>Кезек бос.</b>Жаңа өтініш түскенде осында көрінеді.</div>'}${dispH}</section>`;
+  const home=`<div class="page-h"><h1>Қалалық мониторинг</h1><p class="lead">Жеке өтініш емес, жалпы сурет: қай аудан мен санат басым және қызметтер қалай жұмыс істеп жатыр.</p></div>${tiles}
+  ${queue.length||disp.length?`<div class="banner warn" role="status" style="margin-bottom:16px"><span class="grow">Бағытталуды күтіп тұрған өтініш: <b>${queue.length}</b>${disp.length?`, тұрғын келіспейтін: <b>${disp.length}</b>`:''}.</span><button data-a="nav" data-v="queue">Өтініштерге өту</button></div>`:''}
+  <div class="grid2"><section class="card"><div class="sec-h"><h2>Өтініштер санаты (шартты деректер)</h2></div><ul class="bars">${bars}</ul></section>
+  <section class="card"><div class="sec-h"><h2>Мәселелер жиі кездесетін аудандар</h2></div><ul class="bars">${dbars}</ul></section></div>
+  <section class="card"><div class="sec-h"><h2>Қызметтердің жұмыс тиімділігі</h2><span>тізімдегі өтініштер бойынша</span></div><div style="overflow-x:auto"><table class="tbl"><thead><tr><th>Қызмет</th><th>Өтініш</th><th>Орындалуда</th><th>Орындалды</th><th>Орындалу үлесі</th></tr></thead><tbody>${svcRows}</tbody></table></div>
+  <div class="stlist" aria-label="Тізімдегі өтініштер мәртебесі бойынша">${Object.keys(ST).map(s=>`<span class="chip" style="--fg:var(--s-${s}-fg);--bg:var(--s-${s}-bg)">${svg(s)}${ST[s].n}: <b>${cnt(s)}</b></span>`).join('')}</div>
+  <p class="chart-note">Жалпы сандар шартты: айына 3 000 өтініш, 2 400 шешілген, санаттар мен аудандар бойынша бөлініс те шартты. Жаңа өтініш пен жабылған жұмыс сандарды өзгертеді. Қызметтер кестесі мен мәртебелер тек тізімдегі өтініштерді санайды.</p></section>`;
+  let body=home;
+  if(S.view==='queue')body=`<div class="page-h"><h1>Өтініштер</h1><p class="lead">Жаңа өтініштерді қарауға алыңыз және тиісті қызметке бағыттаңыз.</p></div>${queueSec}`;
+  else if(S.view==='map')body=mapView();
+  else if(S.view==='profile')body=profileView();
+  return shell(nav,body,who);
+}
+
+/* ---------- Карта, профиль, хабарландырулар ---------- */
+const ROLE_N={resident:'Тұрғын',employee:'Қызметкер',admin:'Әкімші'};
+const AUD_N={login:'Жүйеге кіру',login_locked:'Кіру құлыпталды',register:'Тіркелу',request_created:'Өтініш тіркелді',status:'Мәртебе өзгерді',reset:'Демо деректер қалпына келтірілді',role_change:'Рөл өзгертілді'};
+function visibleReqs(){
+  if(ROLE==='resident')return S.reqs.filter(r=>r.owner===ME);
+  if(ROLE==='employee')return S.reqs.filter(r=>r.svc===S.empSvc);
+  return S.reqs;
+}
+function notifList(){
+  const out=[];
+  for(const r of S.reqs.filter(r=>r.owner===ME)){
+    for(const h of r.hist){if(h.to!=='NEW')out.push({t:h.t,r,to:h.to});}
+  }
+  return out.sort((a,b)=>b.t-a.t).slice(0,6);
+}
+function notifBlock(){
+  const n=notifList();
+  const items=n.map(x=>`<li><button class="item" data-a="open" data-id="${x.r.id}"><div class="top"><span class="rid">№${x.r.id}</span>${chip(x.to)}${x.r.unseen&&x.to===x.r.status?'<span class="upd">Жаңарды</span>':''}</div><div class="addr">${catOf(x.r.cat).name}, ${esc(x.r.addr)}</div><div class="meta"><span>${ago(x.t)}</span></div></button></li>`).join('');
+  return `<section class="card" style="max-width:640px;margin-top:20px" aria-labelledby="nh"><div class="sec-h"><h2 id="nh">Хабарландырулар</h2><span>мәртебе өзгерістері</span></div>${n.length?`<ul class="list">${items}</ul>`:'<div class="empty"><b>Әзірге хабарландыру жоқ.</b>Өтінішіңіздің мәртебесі өзгергенде осында көрінеді.</div>'}</section>`;
+}
+function mpos(r){
+  const d=distOf(r.dist);if(!d)return null;
+  const h=(Math.imul(r.id,2654435761)>>>0);
+  const a=(h%360)*Math.PI/180,rad=10+((h>>>9)%26);
+  return [d.c[0]+Math.cos(a)*rad*1.25,d.c[1]+14+Math.sin(a)*rad*0.7];
+}
+function mapView(){
+  const all=visibleReqs();
+  const f=S.mapF||'all';
+  const list=all.filter(r=>f==='all'||(f==='active'?(r.status!=='DONE'&&r.status!=='REJECTED'):r.status==='DONE'));
+  const cnt={};for(const r of list)if(r.dist)cnt[r.dist]=(cnt[r.dist]||0)+1;
+  const mx=Math.max(1,...Object.values(cnt));
+  const polys=DISTS.map(d=>`<g><polygon class="dpoly ${S.mapD===d.id?'sel':''}" points="${d.pts}" data-a="mapdist" data-id="${d.id}" style="fill-opacity:${(.07+(cnt[d.id]||0)/mx*.3).toFixed(2)}"><title>${d.n} ауданы</title></polygon><text class="dlab" x="${d.c[0]}" y="${d.c[1]-12}">${d.n}</text><text class="dcnt" x="${d.c[0]}" y="${d.c[1]+1}">${cnt[d.id]||0} өтініш</text></g>`).join('');
+  const shown=list.filter(r=>r.dist&&(!S.mapD||r.dist===S.mapD));
+  const marks=shown.map(r=>{const p=mpos(r);return `<g class="mkr ${S.mapSel===r.id?'sel':''}" tabindex="0" role="button" data-a="msel" data-id="${r.id}" aria-label="№${r.id}, ${catOf(r.cat).name}, ${ST[r.status].n}"><circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="${r.urgent&&r.status!=='DONE'?9:7}" style="fill:var(--s-${r.status}-fg)"/></g>`;}).join('');
+  const sel=S.mapSel&&byId(S.mapSel)&&visibleReqs().includes(byId(S.mapSel))?byId(S.mapSel):null;
+  const noDist=list.filter(r=>!r.dist).length;
+  let detail=`<div class="empty"><b>Нүктені таңдаңыз</b>Өтініштің мәліметі осында ашылады.</div>`;
+  if(sel){
+    const go=ROLE==='resident'?`<button class="btn sm" data-a="mgo" data-id="${sel.id}">Толық ашу</button>`:ROLE==='employee'?`<button class="btn sm" data-a="mgo" data-id="${sel.id}">Тапсырмаға өту</button>`:`<button class="btn sm" data-a="mgo" data-id="${sel.id}">Өтініштер тізімінде</button>`;
+    detail=`<div class="card"><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span class="idbig">№${sel.id}</span>${chip(sel.status)}${sel.urgent&&sel.status!=='DONE'?'<span class="urg">Шұғыл</span>':''}</div><h3 style="margin:10px 0 4px">${catOf(sel.cat).name}</h3><dl class="kv"><dt>Аудан</dt><dd>${distOf(sel.dist)?distOf(sel.dist).n:'Көрсетілмеген'}</dd><dt>Мекенжай</dt><dd>${esc(sel.addr)}</dd><dt>Сипаттама</dt><dd>${esc(sel.desc)}</dd></dl><div class="row-btns" style="margin-top:12px">${go}<button class="btn ghost sm" data-a="map" data-addr="${esc(sel.addr)}">OpenStreetMap-та ашу</button></div></div>`;
+  }
+  const legend=DISTS.map(d=>`<button class="lg ${S.mapD===d.id?'on':''}" data-a="mapdist" data-id="${d.id}" aria-pressed="${S.mapD===d.id}"><span>${d.n}</span><b>${cnt[d.id]||0}</b></button>`).join('');
+  const stl=Object.keys(ST).map(s=>`<span class="chip" style="--fg:var(--s-${s}-fg);--bg:var(--s-${s}-bg)">${svg(s)}${ST[s].n}</span>`).join('');
+  return `<div class="page-h"><h1>Карта</h1><p class="lead">${ROLE==='resident'?'Сіздің өтініштеріңіз':ROLE==='employee'?'Бөлімге бағытталған өтініштер':'Барлық өтініштер'} аудандар бойынша. Нүктенің түсі мәртебені көрсетеді, ауданның қою түсі өтініш көп екенін білдіреді.</p></div>
+  <div class="toolbar" style="margin-bottom:12px;display:flex;gap:10px;flex-wrap:wrap;align-items:center"><label for="mapf" class="sr">Көрсету</label><select id="mapf" data-a-change="mapflt" style="max-width:240px"><option value="all" ${f==='all'?'selected':''}>Барлық өтініштер</option><option value="active" ${f==='active'?'selected':''}>Тек белсенділері</option><option value="done" ${f==='done'?'selected':''}>Тек орындалғандары</option></select>${S.mapD?'<button class="btn ghost sm" data-a="mapdist" data-id="">Барлық аудандар</button>':''}</div>
+  <div class="map-grid"><div><div class="mapbox"><svg viewBox="0 0 640 420" role="group" aria-label="Алматы аудандарының схемасы"><rect x="0" y="0" width="640" height="420" rx="10" style="fill:var(--surface2)"/><path d="M20 405 L80 385 L150 396 L230 378 L320 396 L420 380 L520 395 L620 382 L620 415 L20 415Z" style="fill:var(--line)"/><text x="320" y="411" class="dcnt" style="text-anchor:middle">Іле Алатауы (оңтүстік)</text>${polys}${marks}</svg></div>
+  <p class="chart-note" style="margin-top:8px">Бұл шартты схема: аудандардың шамамен орны мен өтініштердің аудан ішіндегі нүктелері көрсетілген, нақты координата емес. Нақты орынды «OpenStreetMap-та ашу» батырмасы көрсетеді.${noDist?` Ауданы көрсетілмеген өтініш: ${noDist}.`:''}</p><div class="stlist" style="margin-top:8px">${stl}</div></div>
+  <div><div class="legend" role="group" aria-label="Аудандар бойынша сүзгі">${legend}</div>${detail}</div></div>`;
+}
+async function loadAdminData(){
+  const [u,a]=await Promise.all([api('/api/users'),api('/api/audit')]);
+  S.users=(u.body&&u.body.items)||[];S.audit=(a.body&&a.body.items)||[];render();
+}
+function profileView(){
+  const mine=ROLE==='resident'?S.reqs.filter(r=>r.owner===ME):ROLE==='employee'?S.reqs.filter(r=>r.svc===S.empSvc):S.reqs;
+  const done=mine.filter(r=>r.status==='DONE').length;
+  const act=mine.filter(r=>r.status!=='DONE'&&r.status!=='REJECTED').length;
+  const stats=`<dt>${ROLE==='admin'?'Тізімдегі өтініштер':ROLE==='employee'?'Бөлімнің тапсырмалары':'Менің өтініштерім'}</dt><dd>${mine.length}, оның ішінде орындалған ${done}, белсенді ${act}</dd>`;
+  let adm='';
+  if(ROLE==='admin'){
+    const users=S.users;
+    const urows=(users||[]).map(x=>`<tr><td><b>${esc(x.name)}</b><br><small style="color:var(--muted)">${esc(x.login)}</small></td><td><label class="sr" for="ur-${x.id}">Рөл</label><select id="ur-${x.id}" ${x.me?'disabled':''}>${['resident','employee','admin'].map(k=>`<option value="${k}" ${x.role===k?'selected':''}>${ROLE_N[k]}</option>`).join('')}</select> <label class="sr" for="us-${x.id}">Қызмет</label><select id="us-${x.id}" ${x.me?'disabled':''}><option value="" ${x.svc?'':'selected'}>— қызмет жоқ —</option>${Object.keys(SVC).map(k=>`<option value="${k}" ${x.svc===k?'selected':''}>${SVC[k]}</option>`).join('')}</select></td><td>${x.me?'<small>Сіз</small>':`<button class="btn ghost sm" data-a="usave" data-id="${x.id}">Сақтау</button>`}</td></tr>`).join('');
+    const arows=(S.audit||[]).map(x=>`<tr><td>${fmt(x.t)}</td><td>${esc(x.user||'')}</td><td>${AUD_N[x.action]||esc(x.action)}</td><td>${esc(x.detail)}</td></tr>`).join('');
+    adm=`<section class="card" style="margin-top:16px"><div class="sec-h"><h2>Пайдаланушылар мен рөлдер</h2></div>${users?`<div style="overflow-x:auto"><table class="tbl"><thead><tr><th>Пайдаланушы</th><th>Рөл және қызмет</th><th></th></tr></thead><tbody>${urows}</tbody></table></div><p class="chart-note">«Қызмет» тек «Қызметкер» рөлі үшін қолданылады. Рөл өзгерген пайдаланушы қайта кіруі керек.</p>`:'<div class="empty">Жүктелуде…</div>'}</section>
+    <section class="card" style="margin-top:16px"><div class="sec-h"><h2>Әрекеттер журналы</h2><span>соңғы 40</span></div>${S.audit?`<div style="overflow-x:auto"><table class="tbl"><thead><tr><th>Уақыты</th><th>Кім</th><th>Әрекет</th><th>Мәлімет</th></tr></thead><tbody>${arows}</tbody></table></div>`:'<div class="empty">Жүктелуде…</div>'}</section>`;
+  }
+  return `<div class="page-h"><h1>Профиль</h1></div>
+  <section class="card" style="max-width:640px"><dl class="kv"><dt>Аты</dt><dd>${esc(SESSION.name)}</dd><dt>Логин</dt><dd>${esc(SESSION.login||'')}</dd><dt>Рөлі</dt><dd>${ROLE_N[ROLE]}</dd>${ROLE==='employee'?`<dt>Қызмет</dt><dd>${SVC[S.empSvc]}</dd>`:''}${stats}</dl><div class="row-btns"><button class="btn ghost" data-a="logout">Шығу</button></div></section>${adm}`;
+}
+
+/* ---------- Диалогтар ---------- */
+const dlg=()=>$('#dlg');
+function openDlg(html){$('#dlg-body').innerHTML=html;if(!dlg().open)dlg().showModal();}
+function closeDlg(){if(dlg().open)dlg().close();}
+const dhead=t=>`<button class="x" data-a="close" aria-label="Жабу">×</button><h2 id="dlg-t">${t}</h2>`;
+function routeDlg(id){
+  const r=byId(id),c=catOf(r.cat);
+  openDlg(`${dhead('Өтінішті бағыттау')}
+  <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center"><span class="idbig">№${r.id}</span>${r.urgent?'<span class="urg">Шұғыл</span>':''}<b>${c.name}</b></div>
+  <dl class="kv"><dt>Мекенжай</dt><dd>${esc(r.addr)}</dd><dt>Сипаттама</dt><dd>${esc(r.desc)}</dd><dt>Мақсатты мерзім</dt><dd>${c.due}</dd></dl>
+  <div class="field"><label for="d-svc">Жауапты қызмет</label><span class="hint">${c.svc?'Жүйе ұсынған бөлім алдын ала таңдалды.':'Бұл санатқа ұсыныс жоқ, бөлімді өзіңіз таңдаңыз.'}</span><select id="d-svc">${c.svc?'':'<option value="">Қызметті таңдаңыз</option>'}${Object.keys(SVC).map(k=>`<option value="${k}" ${k===c.svc?'selected':''}>${SVC[k]}${k===c.svc?' (ұсыныс)':''}</option>`).join('')}</select><p class="err" id="d-e1"></p></div>
+  <div class="row-btns" style="margin-top:0"><button class="btn" data-a="routego" data-id="${r.id}">Бағыттау</button></div>
+  <h3>Немесе бас тарту</h3>
+  <div class="field"><label for="d-reason">Бас тарту себебі</label><span class="hint">Тұрғынға көрсетіледі.</span><textarea id="d-reason" placeholder="Мысалы: бұл мекенжай бойынша өтініш бұрын тіркелген"></textarea><p class="err" id="d-e2"></p></div>
+  <button class="btn danger sm" data-a="rejectgo" data-id="${r.id}">Қабылдамау</button>`);
+}
+
+/* ---------- Хабарламалар ---------- */
+function toast(t){
+  const d=document.createElement('div');d.className='toast';d.textContent=t;$('#toasts').appendChild(d);
+  setTimeout(()=>d.remove(),4200);
+}
+function showErr(id,msg){const e=$('#'+id);if(e){e.textContent=msg;e.style.display='block';e.setAttribute('role','alert');}}
+
+/* ---------- Әрекеттер ---------- */
+async function send(){
+  if(S.busy)return;
+  const d=S.draft,errs={};
+  if(!d.cat)errs.cat='Санатты таңдаңыз, мысалы: «Көше жарығы».';
+  if(!d.addr.trim())errs.addr='Мекенжайды жазыңыз, мысалы: Абай даңғылы, 25.';
+  if(!d.dist)errs.dist='Ауданды таңдаңыз, мысалы: «Алмалы ауданы».';
+  if(d.desc.trim().length<3)errs.desc='Мәселені бірер сөзбен сипаттаңыз, мысалы: «Шам жанбайды».';
+  S.errs=errs;S.netErr=null;
+  if(Object.keys(errs).length){render();const k=['cat','addr','dist','desc'].find(x=>errs[x]);$('#f-'+k)?.focus();return;}
+  S.busy=true;render();$('#send')?.focus();
+  let photoId=null;
+  if(PHOTO&&PHOTO.file){
+    try{
+      const pr=await fetch('/api/photos',{method:'POST',credentials:'same-origin',headers:{'content-type':PHOTO.file.type},body:PHOTO.file});
+      if(pr.status===401){location.href='/';return;}
+      if(pr.ok)photoId=(await pr.json()).id;
+      else{S.busy=false;S.errs.photo=pr.status===415?'Файл сурет емес немесе форматы қолдау таппайды.':pr.status===413?'Сурет тым ауыр (5 МБ-тан аспауы керек).':'Суретті жүктеу сәтсіз болды. Қайталап көріңіз немесе суретсіз жіберіңіз.';render();return;}
+    }catch(_){S.busy=false;S.netErr=0;render();return;}
+  }
+  const res=await call(()=>{
+    const id=S.nextId++,now=Date.now();
+    S.reqs.push({id,cat:d.cat,addr:d.addr.trim(),desc:d.desc.trim(),owner:ME,status:'NEW',svc:null,urgent:!!catOf(d.cat).urgent,created:now,updated:now,hist:[{t:now,from:null,to:'NEW',by:'Тұрғын'}],result:'',reason:'',notes:[],disputed:false,handled:false,unseen:false,dist:d.dist,photo:!!photoId,...(photoId?{photoId}:{})});
+    S.createdN++;S.createdByCat[d.cat]=(S.createdByCat[d.cat]||0)+1;
+    return {ok:true,id};
+  });
+  S.busy=false;
+  if(!res.ok){S.netErr=res.code;render();$('#send')?.focus();return;}
+  S.lastId=res.id;S.draft={cat:'',addr:'',desc:'',dist:''};S.errs={};PHOTO=null;S.view='done';render();
+  $('#main')?.setAttribute('tabindex','-1');$('#main')?.focus();
+}
+async function doTransition(id,to,data,okMsg,errBox){
+  if(S.busy)return;
+  S.busy=true;render();
+  const res=await transition(id,to,data);
+  S.busy=false;
+  if(!res.ok){
+    render();
+    if(res.code===400){if(errBox)S.errs[errBox]=res.msg;render();}
+    else toast(ERRTXT[res.code]||'Қате болды. Қайталап көріңіз.');
+    return false;
+  }
+  S.errs={};render();if(okMsg)toast(okMsg);return true;
+}
+const A={
+ role(el){S.role=el.dataset.v;S.view=S.role==='resident'?'new':S.view;S.errs={};render();},
+ nav(el){S.view=el.dataset.v;S.errs={};S.netErr=null;
+   render();$('#main')?.scrollIntoView?.({block:'start'});
+   if(S.view==='profile'&&ROLE==='admin')loadAdminData();},
+ ehome(el){S.empFilter=el.dataset.v;S.empQ='';S.empOpen=null;S.view='queue';render();window.scrollTo(0,0);},
+ eto(el){const r=byId(+el.dataset.id);S.empFilter=r.status;S.empQ='';S.empOpen=r.id;S.draftResult='';S.draftNote='';S.view='queue';render();window.scrollTo(0,0);},
+ msel(el){S.mapSel=+el.dataset.id;render();},
+ mapdist(el){const v=el.dataset.id||'';S.mapD=S.mapD===v?'':v;render();},
+ mgo(el){const r=byId(+el.dataset.id);
+   if(ROLE==='resident'){S.openId=r.id;r.unseen=false;S.view='detail';}
+   else if(ROLE==='employee'){S.empFilter=r.status;S.empQ='';S.empOpen=r.id;S.view='queue';}
+   else S.view='queue';
+   render();window.scrollTo(0,0);},
+ async usave(el){
+   const id=el.dataset.id,role=$('#ur-'+id).value,svc=$('#us-'+id).value;
+   if(role==='employee'&&!svc){toast('Қызметкер үшін қызметті таңдаңыз.');return;}
+   const r=await api('/api/users/'+id,{method:'PATCH',body:JSON.stringify({role,svc:svc||null})});
+   if(r.status===200){toast('Рөл сақталды. Журналға жазылды.');loadAdminData();}
+   else toast(r.status===409?'Өз рөліңізді өзгертуге болмайды.':'Сақталмады. Қайталап көріңіз.');},
+ open(el){const r=byId(+el.dataset.id);S.openId=r.id;r.unseen=false;S.view='detail';render();window.scrollTo(0,0);},
+ send(){send();},
+ rmphoto(){PHOTO=null;render();},
+ dispute(el){const r=byId(+el.dataset.id);r.disputed=true;render();toast('Хабарламаңыз әкімшіге жіберілді.');},
+ efilter(el){S.empFilter=el.dataset.v;S.empQ='';S.empOpen=null;render();},
+ eopen(el){S.empOpen=+el.dataset.id;S.draftResult='';S.draftNote='';S.errs={};render();if(innerWidth<1100)$('.emp-detail')?.scrollIntoView({block:'start'});},
+ map(el){const a=(el&&el.dataset.addr)||'';if(!a)return;window.open('https://www.openstreetmap.org/search?query='+encodeURIComponent('Алматы, '+a),'_blank','noopener');},
+ async start(el){await doTransition(+el.dataset.id,'IN_PROGRESS',{executor:EMP[S.empSvc]},'Жұмыс басталды. Тұрғынға хабарланады.');},
+ async finish(el){
+   const id=+el.dataset.id,res=(S.draftResult||'').trim();
+   if(!res){S.errs.result='Нәтиже туралы жазба жазыңыз, мысалы: «шам ауыстырылды».';render();$('#f-result')?.focus();return;}
+   const ok=await doTransition(id,'DONE',{result:res},'Тапсырма жабылды. Тұрғынға хабарланады.','result');
+   if(ok)S.draftResult='';
+ },
+ note(el){const r=byId(+el.dataset.id),t=(S.draftNote||'').trim();if(!t){toast('Жазба бос. Бірнеше сөз жазыңыз.');return;}
+   r.notes.push({t:Date.now(),by:EMP[S.empSvc],text:t});S.draftNote='';render();toast('Ішкі жазба сақталды. Тұрғынға көрінбейді.');},
+ recat(el){const r=byId(+el.dataset.id),n=$('#f-recat').value;if(n===r.cat){toast('Санат өзгермеді.');return;}
+   const old=catOf(r.cat).name;
+   if(S.createdByCat[r.cat])S.createdByCat[r.cat]--;
+   r.log=(r.log||[]);r.log.push({t:Date.now(),text:`${EMP[S.empSvc]}: санат «${old}» болған, «${catOf(n).name}» болып түзетілді`});
+   r.cat=n;r.urgent=!!catOf(n).urgent;render();toast('Санат түзетілді. Тарихта із қалды.');},
+ async take(el){await doTransition(+el.dataset.id,'REVIEW',{},'Өтініш қарауға алынды.');},
+ route(el){routeDlg(+el.dataset.id);},
+ async routego(el){
+   const svc=$('#d-svc').value;if(!svc){showErr('d-e1','Жауапты қызметті таңдаңыз.');$('#d-svc').focus();return;}
+   closeDlg();await doTransition(+el.dataset.id,'ACCEPTED',{svc},`Өтініш «${SVC[svc]}» қызметіне бағытталды.`);},
+ async rejectgo(el){
+   const t=$('#d-reason').value.trim();if(!t){showErr('d-e2','Бас тарту себебін жазыңыз. Тұрғын оны көреді.');$('#d-reason').focus();return;}
+   closeDlg();await doTransition(+el.dataset.id,'REJECTED',{reason:t},'Өтініш қабылданбады. Себебі тұрғынға көрінеді.');},
+ async bulktake(){
+   const ids=S.admSel.filter(id=>byId(id).status==='NEW');
+   if(!ids.length){toast('Таңдалғандардың арасында «Жаңа өтініш» жоқ.');return;}
+   const rs=await Promise.all(ids.map(id=>transition(id,'REVIEW',{})));
+   const n=rs.filter(r=>r.ok).length,bad=rs.find(r=>!r.ok);
+   S.admSel=[];render();if(n)toast(`${n} өтініш қарауға алынды.`);if(bad)toast(ERRTXT[bad.code]||'Қате болды. Қайталап көріңіз.');},
+ async bulkroute(){
+   const ids=S.admSel.filter(id=>byId(id).status==='REVIEW');
+   if(!ids.length){toast('Таңдалғандардың арасында «Қарастырылуда» өтініш жоқ.');return;}
+   const auto=ids.filter(id=>catOf(byId(id).cat).svc),skip=ids.length-auto.length;
+   const rs=await Promise.all(auto.map(id=>transition(id,'ACCEPTED',{svc:catOf(byId(id).cat).svc})));
+   const ok=rs.filter(r=>r.ok).length,bad=rs.find(r=>!r.ok);
+   S.admSel=[];render();
+   if(ok||skip)toast(`${ok} өтініш бағытталды.${skip?` ${skip} өтініште ұсыныс жоқ (санат «Басқа»), оны қолмен бағыттаңыз.`:''}`);
+   if(bad)toast(ERRTXT[bad.code]||'Қате болды. Қайталап көріңіз.');},
+ reopen(el){const r=byId(+el.dataset.id);const id=S.nextId++,now=Date.now();
+   S.reqs.push({id,cat:r.cat,addr:r.addr,desc:`Қайта өтініш (№${r.id} бойынша мәселе қалды). ${r.desc}`,owner:r.owner,status:'NEW',svc:null,urgent:r.urgent,created:now,updated:now,hist:[{t:now,from:null,to:'NEW',by:'Әкімші'}],result:'',reason:'',notes:[],disputed:false,handled:false,unseen:true,photo:r.photo,dist:r.dist});
+   r.handled=true;S.createdN++;S.createdByCat[r.cat]=(S.createdByCat[r.cat]||0)+1;render();toast(`№${id} жаңа өтініш ашылды.`);},
+ close(){closeDlg();},
+ async reset(){const r=await api('/api/reset',{method:'POST',body:'{}'});closeDlg();if(r.status===200&&r.body&&r.body.data){REV=r.body.rev;applyShared(r.body.data);S.openId=null;S.admSel=[];S.view='home';PHOTO=null;render();toast('Демо деректер бастапқы күйге келтірілді.');}else toast(ERRTXT[r.status]||ERRTXT[500]);},
+ async logout(){await api('/api/logout',{method:'POST',body:'{}'});location.href='/';},
+ relogin(){location.href='/';},
+};
+const AC={
+ mapflt(el){S.mapF=el.value;render();},
+ sel(el){const id=+el.dataset.id;S.admSel=el.checked?[...new Set([...S.admSel,id])]:S.admSel.filter(x=>x!==id);render();$('#c'+id)?.focus();}
+};
+
+/* ---------- Оқиғалар ---------- */
+document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.classList&&e.target.classList.contains('mkr')){e.preventDefault();e.target.dispatchEvent(new MouseEvent('click',{bubbles:true}));}});
+document.addEventListener('click',e=>{
+  const el=e.target.closest('[data-a]');if(!el)return;
+  const f=A[el.dataset.a];if(f){e.preventDefault();f(el);syncSoon();}
+});
+document.addEventListener('change',e=>{
+  const el=e.target.closest('[data-a-change]');
+  if(el){AC[el.dataset.aChange]?.(el);return;}
+  if(e.target.id==='f-photo'){
+    const file=e.target.files[0];if(!file)return;
+    if(file.size>5*1024*1024){S.errs.photo='Сурет тым ауыр. Басқасын таңдаңыз немесе суретсіз жіберіңіз.';PHOTO=null;render();showErr('e-photo',S.errs.photo);return;}
+    if(!/^image\/(jpeg|png|webp)$/.test(file.type)){S.errs.photo='Тек JPG, PNG немесе WebP суретін тіркеуге болады.';PHOTO=null;render();showErr('e-photo',S.errs.photo);return;}
+    delete S.errs.photo;if(PHOTO)URL.revokeObjectURL(PHOTO.url);
+    PHOTO={name:file.name,size:file.size,file,url:URL.createObjectURL(file)};render();
+  }
+});
+document.addEventListener('input',e=>{
+  const k=e.target.dataset?.bind;if(!k)return;
+  const v=e.target.value;
+  if(k==='cat'||k==='addr'||k==='desc'||k==='dist'){S.draft[k]=v;if(S.errs[k]){delete S.errs[k];e.target.closest('.field')?.classList.remove('bad');}
+    if(k==='desc')$('#cnt').textContent=v.length+' / 300';}
+  else if(k==='empQ'){S.empQ=v;const pos=v.length;render();const i=$('#eq');i.focus();i.setSelectionRange(pos,pos);}
+  else if(k==='result'){S.draftResult=v;if(S.errs.result){delete S.errs.result;e.target.closest('.field')?.classList.remove('bad');}}
+  else if(k==='note')S.draftNote=v;
+});
+document.addEventListener('submit',e=>{if(e.target.id==='f'){e.preventDefault();send();}});
+document.addEventListener('change',e=>{if(e.target.id==='f-cat'){S.draft.cat=e.target.value;delete S.errs.cat;e.target.closest('.field')?.classList.remove('bad');}});
+
+function postRender(){}
+
+/* ---------- Іске қосу ---------- */
+async function start(){
+  S=fresh();
+  const p=await pull(true);
+  if(p==='auth'){location.href='/';return;}
+  S.busy=false;
+  render();
+  setInterval(async()=>{
+    if(document.hidden||inCall||S.busy||S.flags.offline)return;
+    const q=await pull(false);
+    if(q==='auth'){location.href='/';return;}
+    if(q!=='changed')return;
+    const a=document.activeElement;
+    if(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))return;
+    render();
+  },4000);
+}
+start();
+</script>
+</body>
+</html>

@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="kk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>CityFlow, қалалық өтініштер жүйесі</title>
+<style>
+@import url("https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500&display=swap");
+.cf-login{--ink:#14202e;--muted:#4b5b6c;--line:#cfd9e4;--accent:#1764d5;--soft:#e2edf8;min-height:100vh;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);font-family:"IBM Plex Sans",system-ui,sans-serif;color:var(--ink);background:#f4f7fb}
+.cf-login *{box-sizing:border-box}
+.cf-side{background:#123368;color:#fff;padding:56px 56px 40px;display:flex;flex-direction:column;justify-content:space-between;gap:32px}
+.cf-brand{display:flex;gap:12px;align-items:center;font-weight:700;font-size:22px;letter-spacing:-.01em}
+.cf-side h1{font-size:34px;line-height:1.2;margin:48px 0 14px;font-weight:600;letter-spacing:-.015em;max-width:15em}
+.cf-side p{margin:0;font-size:17px;line-height:1.55;opacity:.92;max-width:30em}
+.cf-roles{list-style:none;margin:28px 0 0;padding:0;display:grid;gap:12px}
+.cf-roles li{display:flex;gap:12px;align-items:flex-start;font-size:16px;line-height:1.45}
+.cf-roles b{display:block;font-weight:600}
+.cf-dot{flex:none;width:28px;height:28px;border-radius:8px;background:rgba(255,255,255,.16);display:grid;place-items:center;font-weight:700;font-size:14px}
+.cf-foot{font-size:14px;opacity:.8}
+.cf-main{display:grid;place-items:center;padding:32px 24px}
+.cf-card{width:100%;max-width:400px}
+.cf-card h2{font-size:26px;margin:0 0 6px;font-weight:600;letter-spacing:-.01em}
+.cf-card .sub{margin:0 0 24px;color:var(--muted);font-size:16px}
+.cf-field{margin-bottom:16px}
+.cf-field label{display:block;font-size:15px;font-weight:600;margin-bottom:6px}
+.cf-field input{width:100%;min-height:48px;padding:10px 14px;font:inherit;font-size:16px;color:var(--ink);background:#fff;border:1.5px solid var(--line);border-radius:10px}
+.cf-field input:focus{outline:3px solid rgba(23,100,213,.28);border-color:var(--accent)}
+.cf-err{margin:0 0 14px;padding:10px 14px;border-radius:10px;background:#fdecec;color:#8a1c1c;font-size:15px;line-height:1.4;border:1px solid #f3c2c2}
+.cf-btn{width:100%;min-height:50px;border:0;border-radius:10px;background:var(--accent);color:#fff;font:inherit;font-size:17px;font-weight:600;cursor:pointer}
+.cf-btn:hover{background:#094c91}
+.cf-btn:disabled{opacity:.65;cursor:default}
+.cf-btn:focus-visible{outline:3px solid rgba(11,92,173,.4);outline-offset:2px}
+.cf-demo{margin-top:26px;border:1px solid var(--line);border-radius:12px;background:#fff;padding:0}
+.cf-demo summary{cursor:pointer;padding:13px 16px;font-size:15px;font-weight:600;list-style:none}
+.cf-demo summary::-webkit-details-marker{display:none}
+.cf-demo[open] summary{border-bottom:1px solid var(--line)}
+.cf-demo ul{list-style:none;margin:0;padding:6px 8px 10px}
+.cf-demo li{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:8px;border-radius:8px;font-size:14.5px}
+.cf-demo li span{color:var(--muted);display:block;font-size:13.5px}
+.cf-demo code{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:13.5px}
+.cf-demo button{flex:none;min-height:36px;padding:0 12px;border:1.5px solid var(--accent);background:#fff;color:var(--accent);border-radius:8px;font:inherit;font-size:14px;font-weight:600;cursor:pointer}
+.cf-demo p{margin:0;padding:0 16px 12px;font-size:13.5px;color:var(--muted)}
+.cf-note{margin-top:18px;font-size:13.5px;color:var(--muted)}
+@media (max-width:860px){.cf-login{grid-template-columns:1fr}.cf-side{padding:28px 24px 24px}.cf-side h1{font-size:26px;margin:24px 0 10px}.cf-roles{display:none}.cf-foot{display:none}}
+body{margin:0}
+</style>
+</head>
+<body>
+<div class="cf-login">
+  <aside class="cf-side">
+    <div>
+      <div class="cf-brand">
+        <svg width="34" height="34" viewBox="0 0 32 32" aria-hidden="true"><rect x="3" y="17" width="7" height="12" rx="1.5" fill="#8DB8FF"/><rect x="12.5" y="9" width="7" height="20" rx="1.5" fill="#4F8EF0"/><rect x="22" y="2" width="7" height="27" rx="1.5" fill="#fff"/></svg>
+        CityFlow
+      </div>
+      <h1>Қалалық мәселелерге өтініш беру жүйесі</h1>
+      <p>Көше жарығы, жол, қоқыс, су: тұрғын өтініш жібереді, әкімші қажетті қызметке бағыттайды, қызметкер жұмысты жабады.</p>
+      <ul class="cf-roles">
+        <li><span class="cf-dot">1</span><span><b>Тұрғын</b>Өтініш жібереді және мәртебесін қадағалайды</span></li>
+        <li><span class="cf-dot">2</span><span><b>Қызметкер</b>Өз қызметінің тапсырмаларын орындайды</span></li>
+        <li><span class="cf-dot">3</span><span><b>Әкімші</b>Өтініштерді қарап, бағыттайды, мониторинг жүргізеді</span></li>
+      </ul>
+    </div>
+    <div class="cf-foot">ИС24-01 · IT-инфрақұрылым · Әл-Фараби атындағы ҚазҰУ, 2026</div>
+  </aside>
+  <main class="cf-main">
+    <div class="cf-card">
+      <h2>Жүйеге кіру</h2>
+      <p class="sub">Логин мен құпия сөзіңізді енгізіңіз. Рөліңіз автоматты түрде анықталады.</p>
+      <form id="f" novalidate>
+        <p class="cf-err" id="err" role="alert" hidden></p>
+        <div class="cf-field"><label for="cf-login">Логин</label><input id="cf-login" name="login" autocomplete="username" autocapitalize="none" spellcheck="false"></div>
+        <div class="cf-field"><label for="cf-pass">Құпия сөз</label><input id="cf-pass" name="password" type="password" autocomplete="current-password"></div>
+        <button class="cf-btn" type="submit" id="btn">Кіру</button>
+      </form>
+      <p class="cf-note" style="margin:14px 0 0;text-align:center">Тұрғынсыз ба? <a href="/register" style="color:#1764d5;font-weight:600">Жүйеге тіркелу</a></p>
+      <details class="cf-demo">
+        <summary>Демо аккаунттар</summary>
+        <ul id="demo"></ul>
+        <p>Басқа қызметкерлер: ermek, serik, bauyrzhan, nurlan. Құпия сөзі қызметкерлерде бірдей.</p>
+      </details>
+      <p class="cf-note">Бұл оқу жобасы. Деректер демонстрациялық, нақты қалалық жүйе емес.</p>
+    </div>
+  </main>
+</div>
+<script>
+const DEMO=[{role:"Тұрғын",login:"turgyn",pass:"Turgyn#2026"},{role:"Тұрғын (сынақ, 2-аккаунт)",login:"test",pass:"Test#2026"},{role:"Қызметкер (жарық қызметі)",login:"gulnar",pass:"Qyzmet#2026"},{role:"Әкімші",login:"akimshi",pass:"Akimshi#2026"}];
+const $=s=>document.querySelector(s);
+const err=$('#err');
+function showErr(m){err.textContent=m;err.hidden=!m;}
+$('#demo').innerHTML=DEMO.map((d,i)=>'<li><div><b>'+d.role+'</b><span><code>'+d.login+'</code> · <code>'+d.pass+'</code></span></div><button type="button" data-i="'+i+'">Толтыру</button></li>').join('');
+$('#demo').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=DEMO[+b.dataset.i];$('#cf-login').value=d.login;$('#cf-pass').value=d.pass;showErr('');});
+fetch('/api/me',{credentials:'same-origin'}).then(r=>{if(r.ok)location.href='/app';}).catch(()=>{});
+let busy=false;
+$('#f').addEventListener('submit',async e=>{
+  e.preventDefault();if(busy)return;
+  const login=$('#cf-login').value.trim(),password=$('#cf-pass').value;
+  if(!login||!password){showErr('Логин мен құпия сөзді толтырыңыз.');return;}
+  busy=true;$('#btn').disabled=true;$('#btn').textContent='Тексерілуде…';showErr('');
+  try{
+    const r=await fetch('/api/login',{method:'POST',credentials:'same-origin',headers:{'content-type':'application/json'},body:JSON.stringify({login,password})});
+    const j=await r.json().catch(()=>({}));
+    if(r.ok){location.href='/app';return;}
+    if(r.status===429)showErr('Тым көп сәтсіз әрекет. '+(j.retryAfter??60)+' секундтан кейін қайталаңыз.');
+    else if(r.status===401)showErr('Логин немесе құпия сөз қате.');
+    else showErr('Серверде ақау болып тұр. Бірнеше минуттан соң қайталап көріңіз.');
+  }catch(_){showErr('Байланыс жоқ. Желіні тексеріп, қайта көріңіз.');}
+  busy=false;$('#btn').disabled=false;$('#btn').textContent='Кіру';
+});
+</script>
+</body>
+</html>
