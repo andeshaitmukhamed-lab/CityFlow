@@ -1,0 +1,13 @@
+{
+  "name": "cityflow",
+  "version": "1.0.0",
+  "description": "CityFlow, қалалық өтініштер жүйесі (ИС24-01)",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=22.5" },
+  "scripts": {
+    "start": "node --disable-warning=ExperimentalWarning server.mjs",
+    "dev": "COOKIE_SECURE=false node --disable-warning=ExperimentalWarning server.mjs",
+    "build": "npm i --no-save esbuild && npx esbuild src/server.ts --bundle --platform=node --format=esm --target=node22 --external:node:sqlite --outfile=server.mjs"
+  }
+}
